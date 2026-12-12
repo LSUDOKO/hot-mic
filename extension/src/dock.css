@@ -1,0 +1,32 @@
+:host { all: initial; --font-geist-sans: "Google Sans", "Inter", system-ui, sans-serif; }
+.dock {
+  position: fixed; left: 16px; bottom: 96px; z-index: 2147483000;
+  width: 380px; max-height: calc(100vh - 140px); display: flex; flex-direction: column; gap: 10px;
+  padding: 12px; border-radius: 18px; background: rgba(10, 10, 12, 0.9); color: #f6f3ee;
+  border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-geist-sans); font-size: 13px;
+}
+.dock.is-closed { width: auto; }
+.dock__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dock__brand { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.dock__dot { width: 9px; height: 9px; border-radius: 50%; background: #ff6a1a; box-shadow: 0 0 10px #ff6a1a; }
+.dock__toggle { display: flex; align-items: center; gap: 6px; color: rgba(246, 243, 238, 0.7); cursor: pointer; }
+.dock__cards { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; padding: 2px; }
+.dock__cards:empty { display: none; }
+.dock__rail { position: static; max-width: none; }
+.dock__notice { padding: 8px 10px; border-radius: 10px; background: rgba(255, 106, 26, 0.15); color: #ffb98c; }
+.dock__caption { color: rgba(246, 243, 238, 0.75); font-style: italic; }
+.dock__bar { display: flex; gap: 6px; }
+.dock__bar input {
+  flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; outline: none;
+}
+.dock__bar input:focus { border-color: #ff6a1a; }
+.dock__bar button {
+  padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; cursor: pointer;
+}
+.dock__bar .dock__burn { background: #ff6a1a; border-color: #ff6a1a; color: #140a04; font-weight: 700; }
+.dock__bar .dock__burn:disabled { opacity: 0.45; cursor: default; }
+.dock__mic.is-on { border-color: #ff6a1a; color: #ff6a1a; }
+.dock__status { font-size: 11px; color: rgba(246, 243, 238, 0.55); }

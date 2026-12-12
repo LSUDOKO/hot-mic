@@ -99,7 +99,23 @@ HOTMIC_DEMO=1 npm run dev
 | `SLACK_WEBHOOK_URL` | no | Locked-in decisions are posted here |
 | `HOTMIC_DEMO` | no | `1` = offline demo mode, no Gateway call |
 
-## Use it on a real call
+## Use it in Google Meet (Chrome extension)
+
+The extension puts the cards straight into the camera Meet sends. No OBS, nothing for the other people on the call to install.
+
+1. Download `hot-mic-extension.zip` from the [latest release](https://github.com/LSUDOKO/hot-mic/releases/latest) and unzip it, or build it: `npm run build:extension` (output in `extension/dist`).
+2. Open `chrome://extensions` (or `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and pick the unzipped folder.
+3. Open or join a call on **meet.google.com**. The **Hot Mic** dock appears at the bottom left.
+4. Press **Mic** and talk, or type a sentence and press **Burn**. With **On camera** ticked, everyone on the call sees the cards on the right of your video. You click them in the dock: votes, sliders, Refine and Lock it in all update the video.
+
+How it works: a script in Meet's page wraps `getUserMedia`, and every camera frame runs through `MediaStreamTrackProcessor` → canvas → `MediaStreamTrackGenerator`, with the card column drawn on top. The dock renders the cards with OpenUI's `<Renderer>` and snapshots them into that column whenever they change. Cards come from the hosted backend at `hot-mic-virid.vercel.app` (OpenUI Gateway; rate limited per IP and per day).
+
+Notes:
+- Meet mirrors **your own** preview, so the card text looks reversed to you. Everyone else sees it the right way round.
+- Speech recognition uses Chrome's Web Speech API. Brave does not provide it, so in Brave type instead.
+- Zoom: use the Zoom web client in Chrome, or the OBS route below for the desktop app.
+
+## Use it with OBS (Zoom desktop, any app)
 
 1. Run Hot Mic and open it in Chrome.
 2. In **OBS**: add a *Window Capture* of the Hot Mic tab, press **S** in Hot Mic for stage mode, then **Start Virtual Camera**.
@@ -131,6 +147,7 @@ npm test           # Vitest: library spec, prompt examples, renderer actions, ga
 npm run test:e2e   # Playwright: fake camera + demo mode, the full loop in Chromium
 npm run lint && npm run typecheck
 npm run build
+npm run build:extension   # Meet extension -> extension/dist (HOTMIC_API=... to point it elsewhere)
 ```
 
 ### What is tested, and what is not
@@ -141,6 +158,7 @@ npm run build
 | Real programs rendered through `<Renderer>`: `@ToAssistant`, `@LogDecision`, poll state, split math | An actual hand pinching on a real webcam |
 | Request validation, Slack escaping, trigger gate, pinch geometry | OBS virtual camera into Meet / Zoom |
 | End to end in Chromium with a fake camera: burn, vote, lock in, refine, stage mode | Live Gateway output quality (needs your key) |
+| The real extension loaded into Chromium on a stand-in Meet page with Meet's CSP: the camera track Meet gets carries the card column, and stops the real camera when Meet stops it | A real Meet call with other people |
 
 ## Project layout
 
@@ -148,9 +166,10 @@ npm run build
 src/
   app/            page, /api/burn (Gateway stream), /api/decision (Slack), styles
   components/     HotMicStage (stage, actions, keys), HudCard (Renderer), Webcam
-  hooks/          useSpeech (Web Speech API), usePinch (MediaPipe)
+  hooks/          useHotMic (the shared burn loop), useSpeech (Web Speech API), usePinch (MediaPipe)
   lib/            hud/ (OpenUI library + prompt), gateway, trigger gate, pinch math, demo writer
-tests/            unit/ (Vitest + jsdom), e2e/ (Playwright)
+extension/        Meet extension: main-world.ts (camera compositor), content.tsx (dock + snapshots)
+tests/            unit/ (Vitest + jsdom), e2e/ (Playwright, incl. the extension)
 docs/             screenshots, DEMO.md (the 1-minute video script)
 ```
 

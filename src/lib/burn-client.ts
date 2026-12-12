@@ -18,8 +18,9 @@ export async function streamBurn(
   req: BurnRequest,
   onText: (program: string) => void,
   signal?: AbortSignal,
+  apiBase = "",
 ): Promise<string> {
-  const res = await fetch("/api/burn", {
+  const res = await fetch(`${apiBase}/api/burn`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(req),
