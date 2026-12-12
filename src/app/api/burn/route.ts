@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { parseBurnBody, toMessages } from "@/lib/burn-request";
-import { chunk, demoProgram } from "@/lib/demo-burn";
+import { chunk, demoProgram, demoRefine } from "@/lib/demo-burn";
 import { demoMode, gateway, modelId, systemPrompt } from "@/lib/gateway";
 
 const TEXT_HEADERS = {
@@ -30,7 +30,9 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder();
 
   if (demoMode()) {
-    const parts = chunk(demoProgram(parsed.data.utterance));
+    const previous = parsed.data.history?.findLast((m) => m.role === "assistant")?.content;
+    const program = previous ? demoRefine(previous, parsed.data.utterance) : demoProgram(parsed.data.utterance);
+    const parts = chunk(program);
     const body = new ReadableStream({
       async start(controller) {
         for (const part of parts) {

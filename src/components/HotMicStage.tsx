@@ -46,11 +46,49 @@ export function HotMicStage() {
     }
   }, []);
 
-  const onAction = useCallback((card: Card, event: ActionEvent) => {
-    if (event.type === BuiltinActionType.OpenUrl) {
-      window.open(String(event.params?.url), "_blank", "noopener,noreferrer");
-    }
+  /* ---------------- actions fired from inside OpenUI cards */
+  const [decisions, setDecisions] = useState<{ id: string; text: string; slack?: boolean }[]>([]);
+
+  const logDecision = useCallback(async (text: string, card: Card) => {
+    const id = newId();
+    setDecisions((d) => [{ id, text }, ...d].slice(0, 6));
+    const res = await fetch("/api/decision", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decision: text, card: card.utterance.slice(0, 120) }),
+    }).catch(() => null);
+    if (res?.status === 200) setDecisions((d) => d.map((x) => (x.id === id ? { ...x, slack: true } : x)));
   }, []);
+
+  const onAction = useCallback(
+    (card: Card, event: ActionEvent) => {
+      switch (event.type) {
+        case BuiltinActionType.ContinueConversation: {
+          // Refine: the card's own program goes back as history, and the new
+          // card replaces it in place.
+          const ask = [event.humanFriendlyMessage, event.params?.context].filter(Boolean).join(" ").trim();
+          const history: Card["history"] = [
+            ...card.history,
+            { role: "user" as const, content: card.utterance },
+            { role: "assistant" as const, content: card.program },
+          ].slice(-6);
+          void burn(ask || "Refine this card", { history, replaces: card.id });
+          break;
+        }
+        case BuiltinActionType.OpenUrl: {
+          const url = String(event.params?.url ?? "");
+          if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
+          break;
+        }
+        case "LogDecision": {
+          const text = String(event.params?.decision ?? "").trim();
+          if (text) void logDecision(text, card);
+          break;
+        }
+      }
+    },
+    [burn, logDecision],
+  );
 
   /* ---------------- live speech: every final utterance goes through the gate */
   const lastBurnAt = useRef<number | null>(null);
@@ -105,6 +143,18 @@ export function HotMicStage() {
           <HudCard key={card.id} card={card} onAction={onAction} onDismiss={dismiss} />
         ))}
       </section>
+
+      {decisions.length ? (
+        <aside className="stage-rail" aria-label="Decisions">
+          <div className="stage-rail__title">Decided</div>
+          {decisions.map((d) => (
+            <div key={d.id} className="stage-rail__item" data-testid="decision">
+              {d.text}
+              {d.slack ? <span className="stage-rail__sent">sent to Slack</span> : null}
+            </div>
+          ))}
+        </aside>
+      ) : null}
 
       <header className="stage-brand">
         <span className="stage-brand__dot" aria-hidden />

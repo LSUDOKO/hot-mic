@@ -103,3 +103,19 @@ export function chunk(program: string, size = 12): string[] {
   for (let i = 0; i < program.length; i += size) out.push(program.slice(i, i + size));
   return out;
 }
+
+/** Demo refine: keep the previous card and pin the request on it as a note. */
+export function demoRefine(previous: string, ask: string): string {
+  const lines = previous.trim().split("\n").filter((l) => !/^next\s*=/.test(l));
+  const root = lines[0]?.match(/^root\s*=\s*Hud\((".*?"),\s*\[(.*)\]\)\s*$/);
+  if (!root) return demoProgram(ask);
+  const kept = root[2]
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s && s !== "next");
+  return [
+    `root = Hud(${root[1]}, [${[...kept, "refined"].join(", ")}])`,
+    ...lines.slice(1),
+    `refined = Note(${q(ask.slice(0, 90))}, "win")`,
+  ].join("\n");
+}

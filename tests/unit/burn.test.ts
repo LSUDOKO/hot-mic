@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createParser, type LibrarySpec } from "@openuidev/lang-core";
 import spec from "@/generated/hud.spec.json";
 import { MAX_BODY_BYTES, parseBurnBody, toMessages } from "@/lib/burn-request";
-import { chunk, demoProgram } from "@/lib/demo-burn";
+import { chunk, demoProgram, demoRefine } from "@/lib/demo-burn";
 import { MAX_CARDS, cardsReducer, type Card } from "@/lib/cards";
 
 const parse = (p: string) => createParser((spec as unknown as LibrarySpec).schema!, spec.root).parse(p);
@@ -43,6 +43,16 @@ describe("demo mode programs", () => {
     expect(r.root).not.toBeNull();
     expect(r.meta.errors).toEqual([]);
     expect(r.meta.unresolved).toEqual([]);
+  });
+  it("refine keeps the previous blocks and adds a note", () => {
+    const prev = demoProgram("options for the offsite: Goa, Manali or Jaipur");
+    const next = demoRefine(prev, "Add a budget");
+    expect(next).toContain("Poll(");
+    expect(next).toContain('Note("Add a budget", "win")');
+    expect(next).not.toContain("HudButton");
+    const r = parse(next);
+    expect(r.meta.errors).toEqual([]);
+    expect(r.meta.orphaned).toEqual([]);
   });
   it("chunks rejoin to the original program", () => {
     const p = demoProgram("budget 50k for 10 people");
