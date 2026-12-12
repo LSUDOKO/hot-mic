@@ -142,10 +142,13 @@ const Poll = defineComponent({
           disabled={streaming || !leader}
           data-pinchable
           onClick={() =>
+            // Custom actions only fire as action-plan steps; the legacy
+            // { type } form is ignored for library-declared actions.
             trigger(`Decided: ${leader}`, undefined, {
-              type: "LogDecision",
-              params: { decision: `${props.question} → ${leader}` },
-            })
+              steps: [
+                { type: "custom_action", name: "LogDecision", params: { decision: `${props.question} → ${leader}` } },
+              ],
+            } as unknown as Parameters<typeof trigger>[2])
           }
         >
           Lock it in
