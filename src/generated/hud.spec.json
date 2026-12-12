@@ -1,0 +1,448 @@
+{
+  "root": "Hud",
+  "components": {
+    "Hud": {
+      "signature": "Hud(title: string, blocks: (Stat | Bars | Poll | Checklist | Split | Timeline | Note | HudButton)[])",
+      "description": "Root. One floating card shown next to the speaker on a video call. title is 2-5 words. blocks: 1-4 components, most important first."
+    },
+    "Stat": {
+      "signature": "Stat(label: string, value: string, delta?: string, trend?: \"up\" | \"down\")",
+      "description": "One number someone said, shown big. value is preformatted text (\"₹4.2L\", \"90\", \"38%\"). delta is optional change text (\"+125%\"). trend: up or down."
+    },
+    "Bars": {
+      "signature": "Bars(title: string, labels: string[], values: number[], unit?: string)",
+      "description": "Horizontal bars comparing a few spoken numbers (2-6 items). labels and values have the same length. unit is optional (\"₹\", \"%\", \"users\")."
+    },
+    "Poll": {
+      "signature": "Poll(name: string, question: string, options: string[])",
+      "description": "Options someone listed for the call to choose from (2-5). Tapping an option adds a vote; \"Lock it in\" logs the leading option as a decision. name is a short unique id like \"offsite\"."
+    },
+    "Checklist": {
+      "signature": "Checklist(title: string, items: string[])",
+      "description": "Tasks or to-dos someone listed (2-7 short items). Items can be ticked off live."
+    },
+    "Split": {
+      "signature": "Split(label: string, total: number, people: number, currency?: string)",
+      "description": "A spoken total shared between people (a budget, a bill). Shows the per-person share with a live slider for headcount. total is a number; currency is a symbol like \"₹\" or \"$\"."
+    },
+    "Timeline": {
+      "signature": "Timeline(title: string, steps: Step[])",
+      "description": "A plan or schedule someone described, as ordered steps (2-6)."
+    },
+    "Step": {
+      "signature": "Step(when: string, what: string)",
+      "description": "One step of a Timeline. when is short (\"Mon\", \"Day 1\", \"Q3\"); what is the step."
+    },
+    "Note": {
+      "signature": "Note(text: string, tone?: \"info\" | \"win\" | \"warn\")",
+      "description": "One short takeaway line (max ~12 words). tone: info, win or warn."
+    },
+    "HudButton": {
+      "signature": "HudButton(label: string, action?: ActionExpression)",
+      "description": "A button. Use @ToAssistant(\"...\") to ask for a refined card, @OpenUrl(url) for a link, or @LogDecision(\"...\") to pin a decision."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Numbers",
+      "components": [
+        "Stat",
+        "Bars",
+        "Split"
+      ]
+    },
+    {
+      "name": "Choices and plans",
+      "components": [
+        "Poll",
+        "Checklist",
+        "Timeline"
+      ]
+    },
+    {
+      "name": "Extras",
+      "components": [
+        "Note",
+        "HudButton"
+      ],
+      "notes": [
+        "Use at most one HudButton per card."
+      ]
+    }
+  ],
+  "actions": {
+    "LogDecision": {
+      "signature": "LogDecision(decision: string)",
+      "description": "Pin a decision the call agreed on to the decisions rail (and Slack, if connected). decision is a short sentence."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Hud": {
+        "$ref": "#/$defs/Hud"
+      },
+      "Stat": {
+        "$ref": "#/$defs/Stat"
+      },
+      "Bars": {
+        "$ref": "#/$defs/Bars"
+      },
+      "Poll": {
+        "$ref": "#/$defs/Poll"
+      },
+      "Checklist": {
+        "$ref": "#/$defs/Checklist"
+      },
+      "Split": {
+        "$ref": "#/$defs/Split"
+      },
+      "Timeline": {
+        "$ref": "#/$defs/Timeline"
+      },
+      "Step": {
+        "$ref": "#/$defs/Step"
+      },
+      "Note": {
+        "$ref": "#/$defs/Note"
+      },
+      "HudButton": {
+        "$ref": "#/$defs/HudButton"
+      }
+    },
+    "required": [
+      "Hud",
+      "Stat",
+      "Bars",
+      "Poll",
+      "Checklist",
+      "Split",
+      "Timeline",
+      "Step",
+      "Note",
+      "HudButton"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Hud": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Stat"
+                },
+                {
+                  "$ref": "#/$defs/Bars"
+                },
+                {
+                  "$ref": "#/$defs/Poll"
+                },
+                {
+                  "$ref": "#/$defs/Checklist"
+                },
+                {
+                  "$ref": "#/$defs/Split"
+                },
+                {
+                  "$ref": "#/$defs/Timeline"
+                },
+                {
+                  "$ref": "#/$defs/Note"
+                },
+                {
+                  "$ref": "#/$defs/HudButton"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "blocks"
+        ],
+        "additionalProperties": false,
+        "description": "Root. One floating card shown next to the speaker on a video call. title is 2-5 words. blocks: 1-4 components, most important first."
+      },
+      "Stat": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "delta": {
+            "type": "string"
+          },
+          "trend": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One number someone said, shown big. value is preformatted text (\"₹4.2L\", \"90\", \"38%\"). delta is optional change text (\"+125%\"). trend: up or down."
+      },
+      "Bars": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "labels",
+          "values"
+        ],
+        "additionalProperties": false,
+        "description": "Horizontal bars comparing a few spoken numbers (2-6 items). labels and values have the same length. unit is optional (\"₹\", \"%\", \"users\")."
+      },
+      "Poll": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "question",
+          "options"
+        ],
+        "additionalProperties": false,
+        "description": "Options someone listed for the call to choose from (2-5). Tapping an option adds a vote; \"Lock it in\" logs the leading option as a decision. name is a short unique id like \"offsite\"."
+      },
+      "Checklist": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Tasks or to-dos someone listed (2-7 short items). Items can be ticked off live."
+      },
+      "Split": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "people": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "total",
+          "people"
+        ],
+        "additionalProperties": false,
+        "description": "A spoken total shared between people (a budget, a bill). Shows the per-person share with a live slider for headcount. total is a number; currency is a symbol like \"₹\" or \"$\"."
+      },
+      "Timeline": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Step"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "description": "A plan or schedule someone described, as ordered steps (2-6)."
+      },
+      "Step": {
+        "type": "object",
+        "properties": {
+          "when": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "when",
+          "what"
+        ],
+        "additionalProperties": false,
+        "description": "One step of a Timeline. when is short (\"Mon\", \"Day 1\", \"Q3\"); what is the step."
+      },
+      "Note": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "info",
+              "win",
+              "warn"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "One short takeaway line (max ~12 words). tone: info, win or warn."
+      },
+      "HudButton": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "A button. Use @ToAssistant(\"...\") to ask for a refined card, @OpenUrl(url) for a link, or @LogDecision(\"...\") to pin a decision."
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "actions": {
+      "LogDecision": {
+        "description": "Pin a decision the call agreed on to the decisions rail (and Slack, if connected). decision is a short sentence.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "decision": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "decision"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "id": "hot-mic-hud"
+}
