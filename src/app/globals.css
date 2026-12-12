@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./hud.css";
+@import "./stage.css";
 
 :root {
   --background: #ffffff;
