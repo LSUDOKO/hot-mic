@@ -8,6 +8,7 @@ import { BurnError, streamBurn } from "@/lib/burn-client";
 import { cardsReducer, type Card } from "@/lib/cards";
 import { gate } from "@/lib/trigger";
 import { useSpeech } from "@/hooks/useSpeech";
+import { usePinch } from "@/hooks/usePinch";
 
 let seq = 0;
 const newId = () => `card-${Date.now().toString(36)}-${(seq++).toString(36)}`;
@@ -129,6 +130,10 @@ export function HotMicStage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [burn, speech.interim]);
 
+  /* ---------------- air pinch (MediaPipe hand tracking) */
+  const [hands, setHands] = useState(false);
+  const pinch = usePinch(videoRef, hands);
+
   const dismiss = useCallback((id: string) => {
     controllers.current.get(id)?.abort();
     dispatch({ type: "dismiss", id });
@@ -154,6 +159,14 @@ export function HotMicStage() {
             </div>
           ))}
         </aside>
+      ) : null}
+
+      {pinch.cursor ? (
+        <div
+          className={`stage-cursor${pinch.cursor.pinched ? " is-pinched" : ""}`}
+          style={{ transform: `translate(${pinch.cursor.x}px, ${pinch.cursor.y}px)` }}
+          aria-hidden
+        />
       ) : null}
 
       <header className="stage-brand">
@@ -191,6 +204,15 @@ export function HotMicStage() {
         >
           {speech.status === "listening" ? "● Live" : "Mic"}
         </button>
+        <button
+          type="button"
+          className={`stage-bar__mic${hands ? " is-on" : ""}`}
+          onClick={() => setHands((h) => !h)}
+          aria-pressed={hands}
+          title="Pinch in the air to click cards (MediaPipe hand tracking)"
+        >
+          {pinch.status === "loading" ? "Loading…" : hands ? "✋ On" : "Hands"}
+        </button>
         <input
           className="stage-bar__input"
           value={typed}
@@ -204,7 +226,9 @@ export function HotMicStage() {
         <span className="stage-bar__status" data-testid="speech-status">
           {speech.status === "unsupported"
             ? "Speech needs Chrome or Edge"
-            : speech.status === "blocked"
+            : pinch.status === "error"
+              ? "Hand tracking failed to load"
+              : speech.status === "blocked"
               ? "Mic blocked"
               : speech.status === "error"
                 ? "Mic error, retrying"
