@@ -30,8 +30,17 @@ function listAfter(text: string): string[] {
     .slice(0, 5);
 }
 
+/** Indian-style compact number: 9000000 -> "90L", 25000 -> "25K". */
+export function compact(n: number): string {
+  const r = (v: number) => String(Math.round(v * 10) / 10);
+  if (Math.abs(n) >= 10_000_000) return `${r(n / 10_000_000)}Cr`;
+  if (Math.abs(n) >= 100_000) return `${r(n / 100_000)}L`;
+  if (Math.abs(n) >= 1_000) return `${r(n / 1_000)}K`;
+  return r(n);
+}
+
 function title(text: string) {
-  const words = text.replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).filter((w) => w.length > 2);
+  const words = text.replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).filter(Boolean);
   const t = words.slice(0, 4).join(" ");
   return t ? t[0].toUpperCase() + t.slice(1) : "Quick take";
 }
@@ -85,13 +94,13 @@ export function demoProgram(utterance: string): string {
     const pct = first ? Math.round(((last - first) / first) * 100) : 0;
     return [
       `root = Hud(${q(title(text))}, [stat, bars])`,
-      `stat = Stat("Change", ${q(`${last}`)}, ${q(`${pct >= 0 ? "+" : ""}${pct}%`)}, ${q(pct >= 0 ? "up" : "down")})`,
+      `stat = Stat("Now", ${q(compact(last))}, ${q(`${pct >= 0 ? "+" : ""}${pct}%`)}, ${q(pct >= 0 ? "up" : "down")})`,
       `bars = Bars("Spoken numbers", [${labels.map(q).join(", ")}], [${nums.join(", ")}])`,
     ].join("\n");
   }
 
   if (nums.length === 1) {
-    return [`root = Hud(${q(title(text))}, [stat])`, `stat = Stat("Said", ${q(String(nums[0]))})`].join("\n");
+    return [`root = Hud(${q(title(text))}, [stat])`, `stat = Stat("Said", ${q(compact(nums[0]))})`].join("\n");
   }
 
   return [`root = Hud(${q(title(text))}, [note])`, `note = Note(${q(text.slice(0, 90))}, "info")`].join("\n");

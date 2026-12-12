@@ -40,5 +40,19 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
-  }
+  },
+  "description": "Say it on a call. It burns into UI: OpenUI generative cards floating in your webcam feed.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LSUDOKO/hot-mic.git"
+  },
+  "keywords": [
+    "openui",
+    "generative-ui",
+    "webcam",
+    "speech",
+    "mediapipe",
+    "nextjs"
+  ]
 }

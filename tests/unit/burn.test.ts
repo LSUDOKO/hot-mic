@@ -83,3 +83,13 @@ describe("cardsReducer", () => {
     expect(cardsReducer(s, { type: "dismiss", id: "a" })).toEqual([]);
   });
 });
+
+describe("compact numbers", () => {
+  it("uses Indian units", async () => {
+    const { compact } = await import("@/lib/demo-burn");
+    expect(compact(9_000_000)).toBe("90L");
+    expect(compact(25_000)).toBe("25K");
+    expect(compact(30_000_000)).toBe("3Cr");
+    expect(compact(42)).toBe("42");
+  });
+});

@@ -17,7 +17,7 @@
 .stage-brand__dot { width: 9px; height: 9px; border-radius: 50%; background: #ff6a1a; box-shadow: 0 0 12px #ff6a1a; }
 
 .stage-cards {
-  position: absolute; top: 18px; right: 20px; bottom: 96px;
+  position: absolute; top: 18px; right: 20px; bottom: 112px;
   display: flex; flex-direction: column; justify-content: flex-start; gap: 14px;
   overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
 }
@@ -82,3 +82,11 @@
   transition: width 120ms, height 120ms, left 120ms, top 120ms, background 120ms;
 }
 .stage-cursor.is-pinched { left: -9px; top: -9px; width: 18px; height: 18px; background: #ff6a1a; }
+
+/* Stage mode (press S): only camera, cards, rail and cursor stay. */
+.stage.is-stage .stage-bar,
+.stage.is-stage .stage-brand,
+.stage.is-stage .stage-card__meta,
+.stage.is-stage .stage-notice { display: none; }
+.stage.is-stage .stage-cards { bottom: 20px; }
+.stage.is-stage .stage-caption { bottom: 24px; }
