@@ -1,11 +1,13 @@
 "use client";
 
 import { BuiltinActionType, type ActionEvent } from "@openuidev/react-lang";
-import { useCallback, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { HudCard } from "@/components/HudCard";
 import { Webcam } from "@/components/Webcam";
 import { BurnError, streamBurn } from "@/lib/burn-client";
 import { cardsReducer, type Card } from "@/lib/cards";
+import { gate } from "@/lib/trigger";
+import { useSpeech } from "@/hooks/useSpeech";
 
 let seq = 0;
 const newId = () => `card-${Date.now().toString(36)}-${(seq++).toString(36)}`;
@@ -50,6 +52,45 @@ export function HotMicStage() {
     }
   }, []);
 
+  /* ---------------- live speech: every final utterance goes through the gate */
+  const lastBurnAt = useRef<number | null>(null);
+  const lastHeard = useRef("");
+  const [gateNote, setGateNote] = useState("");
+
+  const heard = useCallback(
+    (text: string) => {
+      lastHeard.current = text;
+      const g = gate(text, Date.now(), lastBurnAt.current);
+      if (g.burn) {
+        lastBurnAt.current = Date.now();
+        setGateNote(`burning · ${g.reason}`);
+        void burn(g.text);
+      } else {
+        setGateNote(g.reason === "cooldown" ? `cooldown ${Math.ceil((g.waitMs ?? 0) / 1000)}s` : `skipped · ${g.reason}`);
+      }
+    },
+    [burn],
+  );
+  const speech = useSpeech(heard);
+
+  // Push-to-burn: press B to force the last thing you said onto the screen.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      if (e.key.toLowerCase() === "b" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const text = speech.interim || lastHeard.current;
+        if (text) {
+          lastBurnAt.current = Date.now();
+          setGateNote("burning · push-to-burn");
+          void burn(text);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [burn, speech.interim]);
+
   const dismiss = useCallback((id: string) => {
     controllers.current.get(id)?.abort();
     dispatch({ type: "dismiss", id });
@@ -76,6 +117,12 @@ export function HotMicStage() {
         </div>
       ) : null}
 
+      {speech.interim ? (
+        <div className="stage-caption" aria-live="off">
+          {speech.interim}
+        </div>
+      ) : null}
+
       <form
         className="stage-bar"
         onSubmit={(e) => {
@@ -84,6 +131,16 @@ export function HotMicStage() {
           setTyped("");
         }}
       >
+        <button
+          type="button"
+          className={`stage-bar__mic${speech.status === "listening" ? " is-on" : ""}`}
+          onClick={() => (speech.status === "listening" ? speech.stop() : speech.start())}
+          aria-pressed={speech.status === "listening"}
+          title="Listen to the call (Web Speech API)"
+          data-pinchable
+        >
+          {speech.status === "listening" ? "● Live" : "Mic"}
+        </button>
         <input
           className="stage-bar__input"
           value={typed}
@@ -94,6 +151,15 @@ export function HotMicStage() {
         <button className="stage-bar__burn" type="submit" disabled={!typed.trim()}>
           Burn
         </button>
+        <span className="stage-bar__status" data-testid="speech-status">
+          {speech.status === "unsupported"
+            ? "Speech needs Chrome or Edge"
+            : speech.status === "blocked"
+              ? "Mic blocked"
+              : speech.status === "error"
+                ? "Mic error, retrying"
+                : gateNote || (speech.status === "listening" ? "listening" : "press Mic, or type")}
+        </span>
       </form>
     </main>
   );
