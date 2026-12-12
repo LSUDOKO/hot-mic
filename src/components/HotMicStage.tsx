@@ -112,12 +112,19 @@ export function HotMicStage() {
   );
   const speech = useSpeech(heard);
 
-  // Push-to-burn: press B to force the last thing you said onto the screen.
+  // Stage mode (S): hide the controls so OBS captures only camera + cards.
+  const [stage, setStage] = useState(false);
+
+  // Keys: B burns the last thing you said, S toggles stage mode, Esc clears cards.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
-      if (e.key.toLowerCase() === "b" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "s") setStage((v) => !v);
+      if (k === "escape") dispatch({ type: "clear" });
+      if (k === "b") {
         const text = speech.interim || lastHeard.current;
         if (text) {
           lastBurnAt.current = Date.now();
@@ -140,7 +147,7 @@ export function HotMicStage() {
   }, []);
 
   return (
-    <main className="stage">
+    <main className={`stage${stage ? " is-stage" : ""}`}>
       <Webcam ref={videoRef} />
 
       <section className="stage-cards" aria-label="Hot Mic cards" aria-live="polite">
