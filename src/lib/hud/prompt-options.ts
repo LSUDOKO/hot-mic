@@ -14,8 +14,11 @@ export const promptOptions: PromptOptions = {
     "Only use facts, numbers and options that were actually said. Never invent data.",
     "Numbers spoken as words become digits. Lakh = 100000, crore = 10000000, k = 1000.",
     "Options to pick from -> Poll. A list of tasks -> Checklist. A schedule or plan -> Timeline. A comparison or trend -> Bars. One headline number -> Stat. A cost shared by people -> Split.",
-    "End with at most one HudButton. Prefer @ToAssistant to refine the card, or @LogDecision when a decision was clearly stated.",
-    "Labels are 1-4 words. Titles are 2-5 words.",
+    "At most one HudButton per card, and its label must say what its action does.",
+    "Use @LogDecision only when the speaker clearly stated a decision (\"we decided\", \"let's go with\"). Facts and numbers are not decisions.",
+    "A Poll already has its own \"Lock it in\" button: never add a HudButton to a card that has a Poll.",
+    "When refining a card, keep what it already shows and change only what was asked. If the request needs names, numbers or facts nobody said, do not make them up: add a Note saying what is missing.",
+    "Titles are 2-5 words. Labels (Bars labels, Stat labels, Step times) are at most 2 short words.",
   ],
   examples: [
     `root = Hud("Sales this quarter", [growth, compare])
