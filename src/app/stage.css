@@ -54,3 +54,15 @@
   font-weight: 700; cursor: pointer;
 }
 .stage-bar__burn:disabled { opacity: 0.45; cursor: default; }
+
+.stage-caption {
+  position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: min(820px, calc(100vw - 40px));
+  padding: 8px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.55); font-size: 18px; text-align: center;
+}
+.stage-bar { flex-wrap: wrap; }
+.stage-bar__mic {
+  padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06); color: inherit; font-weight: 700; cursor: pointer;
+}
+.stage-bar__mic.is-on { background: rgba(255, 106, 26, 0.2); border-color: #ff6a1a; color: #ffb37a; }
+.stage-bar__status { flex-basis: 100%; padding: 0 6px; font-size: 11px; color: rgba(246, 243, 238, 0.55); }
