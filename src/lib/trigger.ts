@@ -10,9 +10,10 @@ export const MIN_WORDS = 5;
 const WAKE = /^\s*(hey\s+)?hot\s*mic\b[\s,.:!-]*|\bburn\s+(that|this|it)\b[\s,.!]*$/i;
 
 const NUMBER_WORDS =
-  /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|lakhs|crore|crores|million|billion|percent|half|double|triple)\b/i;
+  /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|lakhs|crore|crores|million|billion|percent|half|double|triple)\b/i;
 
 const SIGNALS: [RegExp, string][] = [
+  [/\b(time[ -]?box|timer|countdown)\b/i, "timer"],
   [/\d/, "number"],
   [NUMBER_WORDS, "number"],
   [/%|\bpercent\b|\bper cent\b/i, "percent"],

@@ -1,102 +1,234 @@
 import OpenAI from "openai";
-import { parseBurnBody, toMessages } from "@/lib/burn-request";
+import { MAX_BODY_BYTES, parseBurnBody, toMessages } from "@/lib/burn-request";
 import { chunk, demoProgram, demoRefine } from "@/lib/demo-burn";
 import { demoMode, gateway, modelId, systemPrompt } from "@/lib/gateway";
 
+const NDJSON = "application/x-hotmic-ndjson";
 const TEXT_HEADERS = {
   "Content-Type": "text/plain; charset=utf-8",
   "Cache-Control": "no-cache, no-transform",
   "X-Accel-Buffering": "no",
+  Vary: "Accept, Origin",
 };
 
-function jsonError(status: number, error: string, type?: string) {
-  return Response.json({ error, type }, { status });
+class GenerationError extends Error {
+  constructor(message: string, readonly status: number, readonly type?: string) {
+    super(message);
+  }
 }
 
-/**
- * POST /api/burn  { utterance, history? }  ->  streamed OpenUI Lang (plain text deltas)
- *
- * One spoken utterance becomes one HUD card. The system prompt is generated
- * from the HUD library spec with cloud: true, so OpenUI Gateway validates and
- * corrects the program against the same library the browser renders.
- */
+function failure(error: unknown): GenerationError {
+  if (error instanceof GenerationError) return error;
+  if (error instanceof OpenAI.APIError) {
+    const type = (error.error as { type?: string } | undefined)?.type ?? error.type ?? undefined;
+    return new GenerationError(error.message, error.status ?? 502, type);
+  }
+  if (error instanceof Error) {
+    const type = (error as Error & { type?: unknown }).type;
+    return new GenerationError(error.message, 502, typeof type === "string" ? type : undefined);
+  }
+  if (error && typeof error === "object") {
+    const detail = error as { message?: unknown; type?: unknown };
+    if (typeof detail.message === "string") {
+      return new GenerationError(detail.message, 502, typeof detail.type === "string" ? detail.type : undefined);
+    }
+  }
+  return new GenerationError("Gateway request failed", 502);
+}
+
+function jsonError(status: number, error: string, type?: string) {
+  return Response.json({ error, type }, { status, headers: { Vary: "Accept, Origin" } });
+}
+
+/** Bound the entire generation, including initial headers and silent upstreams. */
+function generation(requestSignal: AbortSignal) {
+  const controller = new AbortController();
+  const cancel = () => controller.abort(new GenerationError("Cancelled", 499, "aborted"));
+  requestSignal.addEventListener("abort", cancel, { once: true });
+  if (requestSignal.aborted) cancel();
+  const total = setTimeout(() => controller.abort(new GenerationError("Generation deadline exceeded", 504, "timeout")), 60_000);
+  let idle: ReturnType<typeof setTimeout>;
+  const progress = () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => controller.abort(new GenerationError("Generation stalled", 504, "idle_timeout")), 15_000);
+  };
+  progress();
+  return {
+    signal: controller.signal,
+    progress,
+    wait<T>(operation: () => PromiseLike<T>): Promise<T> {
+      const signal = controller.signal;
+      if (signal.aborted) return Promise.reject(signal.reason);
+      return new Promise((resolve, reject) => {
+        const aborted = () => reject(signal.reason);
+        signal.addEventListener("abort", aborted, { once: true });
+        Promise.resolve().then(operation).then(resolve, reject).finally(() => signal.removeEventListener("abort", aborted));
+      });
+    },
+    close() {
+      clearTimeout(total);
+      clearTimeout(idle);
+      requestSignal.removeEventListener("abort", cancel);
+      controller.abort();
+    },
+  };
+}
+
+async function readBody(request: Request, scope: ReturnType<typeof generation>) {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let raw = "";
+  let bytes = 0;
+  try {
+    for (;;) {
+      const step = await scope.wait(() => reader.read());
+      if (step.done) return raw + decoder.decode();
+      bytes += step.value.byteLength;
+      if (bytes > MAX_BODY_BYTES) throw new GenerationError("Request too large", 413);
+      raw += decoder.decode(step.value, { stream: true });
+      if (step.value.byteLength) scope.progress();
+    }
+  } finally {
+    try { void reader.cancel().catch(() => {}); } catch { /* already closed */ }
+    reader.releaseLock();
+  }
+}
+
+function acceptsEvents(request: Request) {
+  return (request.headers.get("accept") ?? "").split(",").some((entry) => {
+    const [mediaType, ...params] = entry.trim().toLowerCase().split(";");
+    const quality = params.find((p) => p.trim().startsWith("q="));
+    const q = quality ? Number(quality.trim().slice(2)) : 1;
+    return mediaType.trim() === NDJSON && q > 0 && q <= 1;
+  });
+}
+
+function chunkText(value: OpenAI.Chat.Completions.ChatCompletionChunk) {
+  // Some providers deliver errors/refusals as chunks rather than throwing.
+  const upstreamError = (value as unknown as { error?: unknown }).error;
+  if (upstreamError) throw failure(upstreamError);
+  const delta = value.choices[0]?.delta;
+  if (delta?.refusal) throw new GenerationError(delta.refusal, 502);
+  return delta?.content ?? "";
+}
+
+/** POST /api/burn: plain text by default, explicit NDJSON negotiation for new clients. */
 export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.includes("application/json")) {
     return jsonError(415, "Send JSON");
   }
-  const parsed = parseBurnBody(await request.text());
-  if (!parsed.ok) return jsonError(parsed.status, parsed.error);
-
-  const encoder = new TextEncoder();
-
-  if (demoMode()) {
-    const previous = parsed.data.history?.findLast((m) => m.role === "assistant")?.content;
-    const program = previous ? demoRefine(previous, parsed.data.utterance) : demoProgram(parsed.data.utterance);
-    const parts = chunk(program);
-    const body = new ReadableStream({
-      async start(controller) {
-        for (const part of parts) {
-          if (request.signal.aborted) break;
-          controller.enqueue(encoder.encode(part));
-          await new Promise((r) => setTimeout(r, 25));
-        }
-        controller.close();
-      },
-    });
-    return new Response(body, { headers: { ...TEXT_HEADERS, "X-Hotmic-Mode": "demo" } });
-  }
-
-  const client = gateway();
-  if (!client) {
-    return jsonError(
-      503,
-      "THESYS_API_KEY is not set. Run `npx @openuidev/cli@latest generate-api-key`, or start with HOTMIC_DEMO=1.",
-      "missing_key",
-    );
-  }
-
-  let iterator: AsyncIterator<OpenAI.Chat.Completions.ChatCompletionChunk>;
-  let first: IteratorResult<OpenAI.Chat.Completions.ChatCompletionChunk>;
+  const scope = generation(request.signal);
+  let handedOff = false;
+  let upstream: AsyncIterator<OpenAI.Chat.Completions.ChatCompletionChunk> | undefined;
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    scope.close();
+    // Never let a failed or stalled iterator cleanup replace the real failure.
+    try { void Promise.resolve(upstream?.return?.()).catch(() => {}); } catch { /* already closed */ }
+  };
   try {
-    const completion = await client.chat.completions.create(
-      {
-        model: modelId(),
-        messages: [{ role: "system", content: systemPrompt }, ...toMessages(parsed.data)],
-        stream: true,
-      },
-      { signal: request.signal },
-    );
-    iterator = completion[Symbol.asyncIterator]();
-    // Read the first chunk before answering, so refusals become a JSON error
-    // with Gateway's own message instead of a broken stream.
-    first = await iterator.next();
-  } catch (error) {
-    if (error instanceof OpenAI.APIError) {
-      const type = (error.error as { type?: string } | undefined)?.type ?? error.type ?? undefined;
-      return jsonError(error.status ?? 502, error.message, type);
-    }
-    if (request.signal.aborted) return jsonError(499, "Cancelled");
-    return jsonError(502, "Gateway request failed");
-  }
-
-  const body = new ReadableStream({
-    async start(controller) {
-      try {
+    const parsed = parseBurnBody(await readBody(request, scope));
+    if (!parsed.ok) return jsonError(parsed.status, parsed.error);
+    scope.progress();
+    let mode: "demo" | "gateway";
+    let parts: AsyncIterator<string>;
+    if (demoMode()) {
+      mode = "demo";
+      const previous = parsed.data.history?.findLast((m) => m.role === "assistant")?.content;
+      const program = previous ? demoRefine(previous, parsed.data.utterance) : demoProgram(parsed.data.utterance);
+      parts = (async function* () {
+        for (const part of chunk(program)) {
+          yield part;
+          await scope.wait(() => new Promise<void>((resolve) => setTimeout(resolve, 25)));
+        }
+      })();
+    } else {
+      mode = "gateway";
+      const client = gateway();
+      if (!client) {
+        return jsonError(
+          503,
+          "THESYS_API_KEY is not set. Run `npx @openuidev/cli@latest generate-api-key`, or start with HOTMIC_DEMO=1.",
+          "missing_key",
+        );
+      }
+      const completion = await scope.wait(() => client.chat.completions.create(
+        {
+          model: modelId(),
+          messages: [{ role: "system", content: systemPrompt }, ...toMessages(parsed.data)],
+          stream: true,
+        },
+        { signal: scope.signal, maxRetries: 0 },
+      ));
+      upstream = completion[Symbol.asyncIterator]();
+      const iterator = upstream;
+      // Keep the first Gateway refusal as JSON before committing response headers.
+      const first = await scope.wait(() => iterator.next());
+      if (!first.done) chunkText(first.value);
+      parts = (async function* () {
         let step = first;
         while (!step.done) {
-          const text = step.value.choices[0]?.delta?.content;
-          if (text) controller.enqueue(encoder.encode(text));
+          yield chunkText(step.value);
           step = await iterator.next();
         }
-        controller.close();
-      } catch (error) {
-        controller.error(error);
-      }
-    },
-    async cancel() {
-      await iterator.return?.();
-    },
-  });
+      })();
+    }
 
-  return new Response(body, { headers: { ...TEXT_HEADERS, "X-Hotmic-Mode": "gateway" } });
+    const events = acceptsEvents(request);
+    const encoder = new TextEncoder();
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        let output = "";
+        const emit = (event: object) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        try {
+          for (;;) {
+            const step = await scope.wait(() => parts.next());
+            if (step.done) break;
+            if (!step.value) continue;
+            output += step.value;
+            scope.progress();
+            if (events) emit({ type: "text", text: step.value });
+            else controller.enqueue(encoder.encode(step.value));
+          }
+          if (!output.trim()) throw new GenerationError("Gateway returned no text", 502, "empty_output");
+          if (events) emit({ type: "done" });
+          controller.close();
+        } catch (error) {
+          if (!cancelled) {
+            const detail = failure(error);
+            if (events) {
+              emit({ type: "error", error: detail.message, status: detail.status, errorType: detail.type });
+              controller.close();
+            } else {
+              controller.error(detail);
+            }
+          }
+        } finally {
+          release();
+          try { void Promise.resolve(parts.return?.()).catch(() => {}); } catch { /* already closed */ }
+        }
+      },
+      cancel() {
+        cancelled = true;
+        release();
+      },
+    });
+    handedOff = true;
+    return new Response(body, {
+      headers: {
+        ...TEXT_HEADERS,
+        "Content-Type": events ? `${NDJSON}; charset=utf-8` : TEXT_HEADERS["Content-Type"],
+        "X-Hotmic-Mode": mode,
+      },
+    });
+  } catch (error) {
+    const detail = failure(error);
+    return jsonError(detail.status, detail.message, detail.type);
+  } finally {
+    if (!handedOff) release();
+  }
 }

@@ -2,7 +2,7 @@
   "root": "Hud",
   "components": {
     "Hud": {
-      "signature": "Hud(title: string, blocks: (Stat | Bars | Poll | Checklist | Split | Timeline | Note | HudButton)[])",
+      "signature": "Hud(title: string, blocks: (Stat | Bars | Poll | Checklist | Split | Timer | Timeline | Note | HudButton)[])",
       "description": "Root. One floating card shown next to the speaker on a video call. title is 2-5 words. blocks: 1-4 components, most important first."
     },
     "Stat": {
@@ -15,7 +15,7 @@
     },
     "Poll": {
       "signature": "Poll(name: string, question: string, options: string[])",
-      "description": "Options someone listed for the call to choose from (2-5). Tapping an option adds a vote; \"Lock it in\" logs the leading option as a decision. name is a short unique id like \"offsite\"."
+      "description": "Host-operated local tally of spoken options (2-5), not remote attendee voting. Each tap adds one vote; multiple taps are allowed. Lock it in logs only a unique leader, then freezes voting until Reset. name is a short unique id like \"offsite\"."
     },
     "Checklist": {
       "signature": "Checklist(title: string, items: string[])",
@@ -24,6 +24,10 @@
     "Split": {
       "signature": "Split(label: string, total: number, people: number, currency?: string)",
       "description": "A spoken total shared between people (a budget, a bill). Shows the per-person share with a live slider for headcount. total is a number; currency is a symbol like \"₹\" or \"$\"."
+    },
+    "Timer": {
+      "signature": "Timer(label: string, seconds: number)",
+      "description": "A host-operated countdown for an explicitly spoken duration. seconds must be positive, finite and at most 86400. Starts paused, with Start/Pause/Reset; restored timers never resume automatically."
     },
     "Timeline": {
       "signature": "Timeline(title: string, steps: Step[])",
@@ -56,6 +60,7 @@
       "components": [
         "Poll",
         "Checklist",
+        "Timer",
         "Timeline"
       ]
     },
@@ -98,6 +103,9 @@
       "Split": {
         "$ref": "#/$defs/Split"
       },
+      "Timer": {
+        "$ref": "#/$defs/Timer"
+      },
       "Timeline": {
         "$ref": "#/$defs/Timeline"
       },
@@ -118,6 +126,7 @@
       "Poll",
       "Checklist",
       "Split",
+      "Timer",
       "Timeline",
       "Step",
       "Note",
@@ -149,6 +158,9 @@
                 },
                 {
                   "$ref": "#/$defs/Split"
+                },
+                {
+                  "$ref": "#/$defs/Timer"
                 },
                 {
                   "$ref": "#/$defs/Timeline"
@@ -249,7 +261,7 @@
           "options"
         ],
         "additionalProperties": false,
-        "description": "Options someone listed for the call to choose from (2-5). Tapping an option adds a vote; \"Lock it in\" logs the leading option as a decision. name is a short unique id like \"offsite\"."
+        "description": "Host-operated local tally of spoken options (2-5), not remote attendee voting. Each tap adds one vote; multiple taps are allowed. Lock it in logs only a unique leader, then freezes voting until Reset. name is a short unique id like \"offsite\"."
       },
       "Checklist": {
         "type": "object",
@@ -294,6 +306,25 @@
         ],
         "additionalProperties": false,
         "description": "A spoken total shared between people (a budget, a bill). Shows the per-person share with a live slider for headcount. total is a number; currency is a symbol like \"₹\" or \"$\"."
+      },
+      "Timer": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 86400
+          }
+        },
+        "required": [
+          "label",
+          "seconds"
+        ],
+        "additionalProperties": false,
+        "description": "A host-operated countdown for an explicitly spoken duration. seconds must be positive, finite and at most 86400. Starts paused, with Start/Pause/Reset; restored timers never resume automatically."
       },
       "Timeline": {
         "type": "object",
