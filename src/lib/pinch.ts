@@ -28,13 +28,14 @@ export function toScreen(
   p: Pt,
   video: { width: number; height: number },
   box: { left: number; top: number; width: number; height: number },
+  mirrored = true,
 ): { x: number; y: number } {
   const scale = Math.max(box.width / video.width, box.height / video.height);
   const w = video.width * scale;
   const h = video.height * scale;
   const ox = (box.width - w) / 2;
   const oy = (box.height - h) / 2;
-  return { x: box.left + ox + (1 - p.x) * w, y: box.top + oy + p.y * h };
+  return { x: box.left + ox + (mirrored ? 1 - p.x : p.x) * w, y: box.top + oy + p.y * h };
 }
 
 /** Exponential smoothing for a jitter-free cursor. */

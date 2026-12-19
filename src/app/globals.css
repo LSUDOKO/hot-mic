@@ -3,8 +3,18 @@
 @import "./stage.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --background: #e9e8e4;
+  --foreground: #242626;
+  --surface: #f6f5f1;
+  --surface-raised: #ffffff;
+  --surface-inset: #e5e4df;
+  --muted: #626663;
+  --line: #cccfca;
+  --edge: #ffffff;
+  --ember: #ff8750;
+  --accent-ink: #8c3611;
+  --shadow: 0 8px 22px #2023220b, 0 2px 3px #2023220a;
 }
 
 @theme inline {
@@ -16,13 +26,28 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #171a1a;
+    --foreground: #f1f1ec;
+    --surface: #222626;
+    --surface-raised: #2b3030;
+    --surface-inset: #1b1f1f;
+    --muted: #b1b6b3;
+    --line: #414846;
+    --edge: #ffffff12;
+    --accent-ink: #ffac80;
+    --shadow: 0 8px 22px #00000024, 0 2px 3px #00000028;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-geist-sans), system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; }
+button, select { touch-action: manipulation; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+::selection { background: #ff87504d; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

@@ -1,20 +1,26 @@
 # Demo video script (about 60 seconds)
 
-Record on a real Google Meet call with a second laptop or phone joined as a guest, so the cards are visibly arriving through Meet.
+Use a real Chrome Google Meet call with a consenting second participant or a second device you control. The remote device must show the actual outgoing camera. This is a manual verification step: local fake-camera tests do not prove real Meet delivery.
 
-Setup: Hot Mic in Chrome → OBS Window Capture → stage mode (`S`) → OBS Virtual Camera → Meet. Turn on **Mic** and **Hands** before recording. Do one warm-up burn so the Gateway connection and MediaPipe are hot.
+Build and load the extension, confirm the hosted backend is configured for Gateway, and warm up one burn. Sharing starts off. Enable it deliberately before the recorded sequence. Use the web studio plus OBS Virtual Camera only if demonstrating air pinch; the extension dock supports normal pointer/keyboard interaction.
 
-| Time | On screen | You say / do |
+| Time | On screen | Say / do |
 |---|---|---|
-| 0:00–0:05 | You on a Meet call, normal video | "Every meeting is people saying numbers out loud and hoping someone remembers them." |
-| 0:05–0:15 | A Stat + Bars card streams in beside your face | "Sales went from 40 lakh to 90 lakh this quarter." |
-| 0:15–0:27 | A Poll appears; the guest laptop shows it in your feed | "Options for the offsite: Goa, Manali or Jaipur." Pinch-vote Goa twice in the air. |
-| 0:27–0:35 | Pinch **Lock it in**; the Decided rail fills | "Locked." (Optional: show the Slack message arriving.) |
-| 0:35–0:45 | A Split card; pinch-drag the slider from 10 to 14 people | "Budget is 50 thousand for 10 people." |
-| 0:45–0:52 | Pinch **Refine**; the card rebuilds in place | — |
-| 0:52–0:60 | Hold on the stage, then title card | "They burned the chat. I burned the call. Hot Mic, built on OpenUI." |
+| 0:00–0:05 | Real remote Meet view, normal camera | “They burned the chat. I burned the call.” |
+| 0:05–0:15 | Stat and comparison bars stream into the outgoing camera | “Sales went from 40 lakh to 90 lakh this quarter.” Show the real Gateway mode indicator briefly. |
+| 0:15–0:27 | Poll; remote device sees the same tally | “Options for the offsite: Goa, Manali or Jaipur.” Presenter taps Goa twice, then Lock it in. Do not imply guests clicked the video. |
+| 0:27–0:39 | Budget split, refinement retains the working card | “Budget is 50 thousand for 10 people.” Refine: “Change headcount to 14.” Show the result, then Undo. |
+| 0:39–0:48 | Timer in the camera | “Hot mic, timebox this discussion for five minutes.” Start, then Pause. |
+| 0:48–0:55 | Sharing off removes all card pixels; JSON download | Disable sharing, export the session. “Only what I deliberately share goes into the camera.” |
+| 0:55–1:00 | Real studio and remote view | “Real OpenUI. Real interaction. Inside the call.” |
 
-Tips
-- Speak each line as one sentence and pause; the gate waits for the final transcript.
-- If the gate skips a line, press `B` (or start with "Hot mic, …").
-- Keep cards to three; `Esc` clears them between takes.
+## Before submission
+
+- Wildcard means OpenUI somewhere surprising; emphasize the camera-native surface, not a generic chat wrapper.
+- Originality, real demo and audience reaction are equally weighted, each scored 1–5. Popular-vote recognition is separate.
+- The official event deadline is December 20, 2026, 11:59 PM PT (December 21, 07:59 UTC / 13:29 IST). Recheck the official event page before submission.
+- Supply name, one-liner, Wildcard track, repository/package link and an approximately one-minute YouTube/Loom demo. Publish the required X/LinkedIn post tagging OpenUI with the build link yourself; this session does not publish anything.
+- Do not record a rule-based Demo-mode run as Gateway inference. Do not claim real speech, pinch, OBS or multi-person Meet verification until you perform it.
+- The README studio screenshot is a local Demo-mode run with camera off. Replace it with your consenting live-demo capture if desired; the older camera-stage image predates the redesign.
+
+Tips: speak each phrase as one sentence and pause; use the wake phrase or B if the gate skips it. Keep at most three cards and clear between takes. Never expose API keys, private call content or webhook URLs in recordings.

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { promptOptions } from "@/lib/hud/prompt-options";
 
 vi.mock("server-only", () => ({}));
 const { systemPrompt, modelId, DEFAULT_MODEL } = await import("@/lib/gateway");
@@ -10,7 +11,7 @@ describe("Gateway system prompt", () => {
     const lib = config.chatLibrary;
     expect(lib.root).toBe("Hud");
     expect(Object.keys(lib.schema.properties).sort()).toEqual(
-      ["Bars", "Checklist", "Hud", "HudButton", "Note", "Poll", "Split", "Stat", "Step", "Timeline"],
+      ["Bars", "Checklist", "Hud", "HudButton", "Note", "Poll", "Split", "Stat", "Step", "Timeline", "Timer"],
     );
     expect(Object.keys(lib.actions)).toContain("LogDecision");
   });
@@ -20,7 +21,7 @@ describe("Gateway system prompt", () => {
     const opts = config.systemPromptOptions;
     expect(opts.preamble).toMatch(/^You are Hot Mic/);
     expect(opts.additionalRules.length).toBeGreaterThanOrEqual(5);
-    expect(opts.examples).toHaveLength(3);
+    expect(opts.examples).toEqual(promptOptions.examples);
   });
 
   it("only accepts provider/model ids for HOTMIC_MODEL", () => {

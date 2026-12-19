@@ -16,6 +16,7 @@ import {
   useStateField,
   useTriggerAction,
 } from "@openuidev/react-lang";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
 /* ---------------------------------------------------------------- actions */
@@ -30,7 +31,7 @@ export const LogDecision = defineAction({
 /* ------------------------------------------------------------- primitives */
 
 function fmt(n: number, unit?: string) {
-  const v = Number.isInteger(n) ? n.toLocaleString("en-IN") : n.toFixed(1);
+  const v = n.toLocaleString("en-IN", { maximumFractionDigits: 20 });
   if (!unit) return v;
   return unit.length <= 2 && !/^[a-z]/i.test(unit) ? `${unit}${v}` : `${v} ${unit}`;
 }
@@ -73,20 +74,29 @@ const Bars = defineComponent({
   component: ({ props }) => {
     const labels = props.labels ?? [];
     const values = props.values ?? [];
-    const max = Math.max(1, ...values.map((v) => Math.abs(v)));
+    const finite = values.filter(Number.isFinite);
+    const min = Math.min(0, ...finite);
+    const max = Math.max(0, ...finite);
+    const span = max - min || 1;
+    const zero = (-min / span) * 100;
     return (
       <div className="hud-bars" data-testid="hud-bars">
         <div className="hud-block-title">{props.title}</div>
         {labels.map((label, i) => {
           const v = values[i];
-          if (v == null) return null;
+          if (v == null || !Number.isFinite(v)) return null;
+          const exact = props.unit ? `${v} ${props.unit}` : String(v);
           return (
-            <div className="hud-bars__row" key={`${label}-${i}`}>
-              <span className="hud-bars__label">{label}</span>
-              <span className="hud-bars__track">
-                <span className="hud-bars__fill" style={{ width: `${(Math.abs(v) / max) * 100}%` }} />
+            <div className="hud-bars__row" key={`${label}-${i}`} role="img" aria-label={`${label}: ${exact}`}>
+              <span className="hud-bars__label" aria-hidden="true">{label}</span>
+              <span className="hud-bars__track" aria-hidden="true" style={{ position: "relative" }}>
+                <span className="hud-bars__zero" style={{ position: "absolute", left: `${zero}%`, top: 0, bottom: 0, borderLeft: "1px solid currentColor" }} />
+                <span
+                  className={`hud-bars__fill${v < 0 ? " hud-bars__fill--negative" : ""}`}
+                  style={{ position: "absolute", left: `${v < 0 ? ((v - min) / span) * 100 : zero}%`, width: `${(Math.abs(v) / span) * 100}%` }}
+                />
               </span>
-              <span className="hud-bars__value">{fmt(v, props.unit)}</span>
+              <span className="hud-bars__value" aria-hidden="true">{fmt(v, props.unit)}</span>
             </div>
           );
         })}
@@ -98,7 +108,7 @@ const Bars = defineComponent({
 const Poll = defineComponent({
   name: "Poll",
   description:
-    "Options someone listed for the call to choose from (2-5). Tapping an option adds a vote; \"Lock it in\" logs the leading option as a decision. name is a short unique id like \"offsite\".",
+    "Host-operated local tally of spoken options (2-5), not remote attendee voting. Each tap adds one vote; multiple taps are allowed. Lock it in logs only a unique leader, then freezes voting until Reset. name is a short unique id like \"offsite\".",
   props: z.object({
     name: z.string(),
     question: z.string(),
@@ -107,27 +117,39 @@ const Poll = defineComponent({
   component: function PollView({ props }) {
     const options = props.options ?? [];
     const field = useStateField<Record<string, number>>(`poll:${props.name}`);
+    const lock = useStateField<string | null>(`poll-lock:${props.name}`);
     const trigger = useTriggerAction();
     const streaming = useIsStreaming();
     const votes = (field.value as Record<string, number> | undefined) ?? {};
-    const total = Object.values(votes).reduce((a, b) => a + b, 0);
-    const leader = options.reduce<string | null>(
-      (best, o) => ((votes[o] ?? 0) > (best ? votes[best] ?? 0 : 0) ? o : best),
-      null,
-    );
+    const count = (option: string) => {
+      const n = votes[option];
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    };
+    const total = options.reduce((sum, option) => sum + count(option), 0);
+    const highest = Math.max(0, ...options.map(count));
+    const leaders = options.filter((option) => highest > 0 && count(option) === highest);
+    const leader = leaders.length === 1 ? leaders[0] : null;
+    const locked = lock.value != null;
     return (
       <div className="hud-poll" data-testid="hud-poll">
         <div className="hud-block-title">{props.question}</div>
+        <p className="hud-poll__help">Host tally · tap once per vote; repeat taps allowed.</p>
+        <p className="hud-poll__status" role="status">
+          {locked ? `Locked: ${lock.value}` : leaders.length > 1 ? "Tie — add votes to choose a unique leader." : "Local tally only; attendees do not vote remotely."}
+        </p>
         {options.map((o) => {
-          const n = votes[o] ?? 0;
+          const n = count(o);
           const pct = total ? Math.round((n / total) * 100) : 0;
           return (
             <button
               key={o}
               type="button"
               className={`hud-poll__option${o === leader ? " is-leading" : ""}`}
-              disabled={streaming}
-              onClick={() => field.setValue({ ...votes, [o]: n + 1 })}
+              disabled={streaming || locked}
+              aria-label={`${o}: ${n} ${n === 1 ? "vote" : "votes"}`}
+              onClick={() => {
+                if (!streaming && !locked) field.setValue({ ...votes, [o]: n + 1 });
+              }}
               data-pinchable
             >
               <span className="hud-poll__fill" style={{ width: `${pct}%` }} />
@@ -139,19 +161,33 @@ const Poll = defineComponent({
         <button
           type="button"
           className="hud-btn hud-btn--primary"
-          disabled={streaming || !leader}
+          disabled={streaming || locked || !leader}
           data-pinchable
-          onClick={() =>
-            // Custom actions only fire as action-plan steps; the legacy
-            // { type } form is ignored for library-declared actions.
+          onClick={() => {
+            if (streaming || locked || !leader) return;
+            lock.setValue(leader);
+            // Custom actions only fire as action-plan steps.
             trigger(`Decided: ${leader}`, undefined, {
               steps: [
                 { type: "custom_action", name: "LogDecision", params: { decision: `${props.question} → ${leader}` } },
               ],
-            } as unknown as Parameters<typeof trigger>[2])
-          }
+            });
+          }}
         >
           Lock it in
+        </button>
+        <button
+          type="button"
+          className="hud-btn"
+          disabled={streaming || (!locked && total === 0)}
+          data-pinchable
+          onClick={() => {
+            if (streaming) return;
+            field.setValue({});
+            lock.setValue(null);
+          }}
+        >
+          Reset
         </button>
       </div>
     );
@@ -168,7 +204,8 @@ const Checklist = defineComponent({
   component: function ChecklistView({ props }) {
     const items = props.items ?? [];
     const field = useStateField<string[]>(`check:${props.title}`);
-    const done = new Set((field.value as string[] | undefined) ?? []);
+    const streaming = useIsStreaming();
+    const done = new Set(((field.value as string[] | undefined) ?? []).filter((item) => items.includes(item)));
     return (
       <div className="hud-check" data-testid="hud-check">
         <div className="hud-block-title">
@@ -184,15 +221,19 @@ const Checklist = defineComponent({
               key={item}
               type="button"
               className={`hud-check__item${on ? " is-done" : ""}`}
+              disabled={streaming}
+              role="checkbox"
+              aria-checked={on}
               data-pinchable
               onClick={() => {
+                if (streaming) return;
                 const next = new Set(done);
                 if (on) next.delete(item);
                 else next.add(item);
                 field.setValue([...next]);
               }}
             >
-              <span className="hud-check__box">{on ? "✓" : ""}</span>
+              <span className="hud-check__box" aria-hidden="true">{on ? "✓" : ""}</span>
               {item}
             </button>
           );
@@ -214,6 +255,7 @@ const Split = defineComponent({
   }),
   component: function SplitView({ props }) {
     const field = useStateField<number>(`split:${props.label}`);
+    const streaming = useIsStreaming();
     const people = Math.max(1, Number(field.value ?? props.people ?? 1));
     const cur = props.currency ?? "";
     const per = (props.total ?? 0) / people;
@@ -233,12 +275,110 @@ const Split = defineComponent({
           min={1}
           max={max}
           value={people}
-          onChange={(e) => field.setValue(Number(e.target.value))}
+          disabled={streaming}
+          aria-valuetext={`${people} people`}
+          onChange={(e) => {
+            if (!streaming) field.setValue(Number(e.target.value));
+          }}
           data-pinchable
         />
         <div className="hud-split__meta">
           {people} people · total {cur}
           {(props.total ?? 0).toLocaleString("en-IN")}
+        </div>
+      </div>
+    );
+  },
+});
+
+const Timer = defineComponent({
+  name: "Timer",
+  description:
+    "A host-operated countdown for an explicitly spoken duration. seconds must be positive, finite and at most 86400. Starts paused, with Start/Pause/Reset; restored timers never resume automatically.",
+  props: z.object({
+    label: z.string(),
+    seconds: z.number().positive().max(86400),
+  }),
+  component: function TimerView({ props }) {
+    const field = useStateField<number>(`timer:${props.label}`);
+    const streaming = useIsStreaming();
+    const valid = Number.isFinite(props.seconds) && props.seconds > 0 && props.seconds <= 86400;
+    const duration = valid ? props.seconds : 0;
+    const remaining = typeof field.value === "number" && Number.isFinite(field.value)
+      ? Math.max(0, Math.min(duration, field.value))
+      : duration;
+    // Only remaining seconds are persisted. A deadline is deliberately local,
+    // so restoring a session cannot accidentally resume a running countdown.
+    const [deadline, setDeadline] = useState<number | null>(null);
+    const save = useRef(field.setValue);
+    useEffect(() => {
+      save.current = field.setValue;
+    }, [field.setValue]);
+    useEffect(() => {
+      if (deadline == null) return;
+      if (streaming || !valid) {
+        save.current(Math.max(0, (deadline - Date.now()) / 1000));
+        setDeadline(null);
+        return;
+      }
+      const tick = () => {
+        const next = Math.max(0, (deadline - Date.now()) / 1000);
+        save.current(next);
+        if (next === 0) setDeadline(null);
+      };
+      // Wall-clock deadline, not a decrement per tick: throttled background
+      // tabs catch up on the next tick or when the host pauses.
+      tick();
+      const interval = window.setInterval(tick, 250);
+      return () => window.clearInterval(interval);
+    }, [deadline, streaming, valid]);
+    const whole = Math.ceil(remaining);
+    const hours = Math.floor(whole / 3600);
+    const minutes = Math.floor((whole % 3600) / 60);
+    const seconds = String(whole % 60).padStart(2, "0");
+    const clock = hours ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
+    const complete = valid && remaining === 0;
+    return (
+      <div className={`hud-timer${complete ? " hud-timer--complete" : ""}`} data-testid="hud-timer">
+        <div className="hud-block-title">{props.label}</div>
+        <div className="hud-timer__time" role="timer" aria-live="off" aria-label={`${props.label}: ${whole} seconds remaining`}>
+          {clock}
+        </div>
+        <p className="hud-timer__status" role="status">
+          {!valid ? "A duration is required." : complete ? "Time’s up!" : deadline != null ? "Running" : "Paused"}
+        </p>
+        <div className="hud-timer__controls">
+          <button
+            type="button"
+            className="hud-btn hud-btn--primary"
+            disabled={streaming || !valid || complete}
+            data-pinchable
+            onClick={() => {
+              if (streaming || !valid || complete) return;
+              if (deadline != null) {
+                field.setValue(Math.max(0, (deadline - Date.now()) / 1000));
+                setDeadline(null);
+              } else {
+                field.setValue(remaining);
+                setDeadline(Date.now() + remaining * 1000);
+              }
+            }}
+          >
+            {deadline != null ? "Pause" : "Start"}
+          </button>
+          <button
+            type="button"
+            className="hud-btn"
+            disabled={streaming || !valid}
+            data-pinchable
+            onClick={() => {
+              if (streaming || !valid) return;
+              setDeadline(null);
+              field.setValue(duration);
+            }}
+          >
+            Reset
+          </button>
         </div>
       </div>
     );
@@ -320,6 +460,7 @@ const Block = z.union([
   Poll.ref,
   Checklist.ref,
   Split.ref,
+  Timer.ref,
   Timeline.ref,
   Note.ref,
   HudButton.ref,
@@ -349,11 +490,11 @@ const Hud = defineComponent({
 export const library = createLibrary({
   id: "hot-mic-hud",
   root: "Hud",
-  components: [Hud, Stat, Bars, Poll, Checklist, Split, Timeline, Step, Note, HudButton],
+  components: [Hud, Stat, Bars, Poll, Checklist, Split, Timer, Timeline, Step, Note, HudButton],
   actions: [LogDecision],
   componentGroups: [
     { name: "Numbers", components: ["Stat", "Bars", "Split"] },
-    { name: "Choices and plans", components: ["Poll", "Checklist", "Timeline"] },
+    { name: "Choices and plans", components: ["Poll", "Checklist", "Timer", "Timeline"] },
     { name: "Extras", components: ["Note", "HudButton"], notes: ["Use at most one HudButton per card."] },
   ],
 });

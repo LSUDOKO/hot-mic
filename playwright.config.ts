@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3200;
+const PORT = Number(process.env.HOTMIC_TEST_PORT ?? 3200);
 
 export default defineConfig({
   testDir: "tests/e2e",

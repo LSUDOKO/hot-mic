@@ -11,11 +11,12 @@ const MODEL =
 export type PinchStatus = "off" | "loading" | "tracking" | "error";
 export type Cursor = { x: number; y: number; pinched: boolean } | null;
 
-const TARGET = "[data-pinchable], button, input[type=range]";
+const TARGET = ".stage-card [data-pinchable], .stage-card button, .stage-card input[type=range]";
 
 /** Set a React-controlled range input from a page x coordinate. */
 function dragRange(input: HTMLInputElement, x: number) {
   const r = input.getBoundingClientRect();
+  if (!r.width) return;
   const min = Number(input.min || 0);
   const max = Number(input.max || 100);
   const t = Math.min(1, Math.max(0, (x - r.left) / r.width));
@@ -39,6 +40,8 @@ export function usePinch(video: RefObject<HTMLVideoElement | null>, enabled: boo
     if (!enabled) return;
     let cancelled = false;
     let raf = 0;
+    let lastTime = -1;
+    let lastDetection = 0;
     let landmarker: { detectForVideo: (v: HTMLVideoElement, t: number) => { landmarks: Pt[][] }; close: () => void } | null = null;
     const s = state.current;
 
@@ -53,7 +56,13 @@ export function usePinch(video: RefObject<HTMLVideoElement | null>, enabled: boo
       raf = requestAnimationFrame(loop);
       const v = video.current;
       if (!landmarker || !v || v.readyState < 2 || !v.videoWidth) return;
-      const hand = landmarker.detectForVideo(v, performance.now()).landmarks[0];
+      const now = performance.now();
+      if (v.currentTime === lastTime || now - lastDetection < 50) return;
+      lastTime = v.currentTime;
+      lastDetection = now;
+      let hand: Pt[] | undefined;
+      try { hand = landmarker.detectForVideo(v, now).landmarks[0]; }
+      catch { cancelAnimationFrame(raf); setHover(null); setCursor(null); setStatus("error"); return; }
       if (!hand) {
         s.pinched = false;
         s.drag = null;
@@ -64,16 +73,17 @@ export function usePinch(video: RefObject<HTMLVideoElement | null>, enabled: boo
       }
       const mid = { x: (hand[4].x + hand[8].x) / 2, y: (hand[4].y + hand[8].y) / 2 };
       const box = v.getBoundingClientRect();
-      s.pos = smooth(s.pos, toScreen(mid, { width: v.videoWidth, height: v.videoHeight }, box));
+      s.pos = smooth(s.pos, toScreen(mid, { width: v.videoWidth, height: v.videoHeight }, box, v.dataset.mirrored !== "false"));
       const pinched = nextPinch(s.pinched, pinchRatio(hand));
       const el = document.elementFromPoint(s.pos.x, s.pos.y)?.closest(TARGET) ?? null;
       setHover(el);
 
       if (pinched && !s.pinched && el) {
-        if (el instanceof HTMLInputElement && el.type === "range") s.drag = el;
+        if (el instanceof HTMLInputElement && el.type === "range" && !el.disabled) s.drag = el;
         else if (!(el as HTMLButtonElement).disabled) (el as HTMLElement).click();
       }
       if (!pinched) s.drag = null;
+      if (s.drag && (!s.drag.isConnected || s.drag.disabled)) s.drag = null;
       if (s.drag) dragRange(s.drag, s.pos.x);
       s.pinched = pinched;
       setCursor({ x: s.pos.x, y: s.pos.y, pinched });
@@ -116,5 +126,5 @@ export function usePinch(video: RefObject<HTMLVideoElement | null>, enabled: boo
     };
   }, [enabled, video]);
 
-  return { status, cursor };
+  return { status: enabled ? status : "off", cursor: enabled ? cursor : null };
 }
