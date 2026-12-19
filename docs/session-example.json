@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-19T15:01:34.230Z",
+  "cards": [
+    {
+      "id": "card-mxujovrh-0",
+      "utterance": "Options for the offsite: Goa, Manali or Jaipur",
+      "program": "]]>openui:content?thesys=true&libraryVersion=hot-mic-hud\n```openui-lang\nroot = Hud(\"Offsite location options\", [options])\noptions = Poll(\"offsite\", \"Where should we go?\", [\"Goa\", \"Manali\", \"Jaipur\"])\n```\n]]>openui:end",
+      "status": "done",
+      "history": [],
+      "formState": {
+        "poll:offsite": {
+          "value": {
+            "Goa": 2
+          }
+        },
+        "poll-lock:offsite": {
+          "value": "Goa"
+        }
+      },
+      "versions": [],
+      "bookmarked": true,
+      "revision": 2
+    },
+    {
+      "id": "card-mxujozs8-4",
+      "utterance": "Timebox the discussion for 5 minutes",
+      "program": "]]>openui:content?thesys=true&libraryVersion=hot-mic-hud\n```openui-lang\nroot = Hud(\"Discussion timebox\", [timer])\ntimer = Timer(\"Discussion\", 300)\n```\n]]>openui:end",
+      "status": "done",
+      "history": [],
+      "formState": {
+        "timer:Discussion": {
+          "value": 300
+        }
+      },
+      "versions": [],
+      "revision": 0
+    }
+  ],
+  "decisions": [
+    {
+      "id": "card-mxujoz24-3",
+      "text": "Where should we go? → Goa",
+      "delivery": "local",
+      "slack": false
+    }
+  ]
+}
