@@ -15,7 +15,11 @@ Hot Mic turns spoken or typed meeting moments into real OpenUI cards: presenter-
 
 Built for **[Burn the Chat](https://www.burnthechat.com)**, the OpenUI buildathon · Wildcard track
 
-![Current Hot Mic studio: a local poll, session decision and opt-in camera controls](docs/hero.jpg)
+**[Try the live studio](https://hot-mic-virid.vercel.app)** · [Verified production proof](#verified-production-proof) · [One-minute demo script](docs/DEMO.md)
+
+![Real production Hot Mic studio: Gateway-generated poll with two Goa votes, a bookmarked card and a local decision; camera off](docs/hero.jpg)
+
+<sub>Actual production browser capture · Gateway live, not Demo mode · Camera and microphone off · 19 December 2026</sub>
 
 </div>
 
@@ -24,6 +28,72 @@ Built for **[Burn the Chat](https://www.burnthechat.com)**, the OpenUI buildatho
 ## Why
 
 Video calls are the last interface where everything is still just talking. Someone reads out numbers, someone lists three options, someone says "let's split it ten ways", and the whole call holds it in their heads. Hot Mic puts that moment on screen as an interface, inside the one video feed everyone is already looking at, with no app for the other people to install.
+
+## Wildcard entry: judging evidence
+
+The [official Wildcard brief](https://www.burnthechat.com) is **“Put OpenUI somewhere surprising.”** It requires a live build, no mockups, with OpenUI drawing the UI or acting as the inference format. The three criteria below are each scored **1–5, equally weighted**; Hottest Build is a separate valid-upvote award. Rules checked on 19 December 2026.
+
+| Official criterion | What Hot Mic brings | Evidence and limits |
+|---|---|---|
+| **Originality** | Generated UI becomes part of the outgoing camera, rather than another chat window. Presenter-operated cards can be shared without installing an app for attendees. | [Camera compositor](extension/src/main-world.ts), [overlay lifecycle](extension/src/overlay.ts) and **9 extension browser tests** in [CI](https://github.com/LSUDOKO/hot-mic/actions/runs/50501177774). These tests use a stand-in Meet page and fake camera, not a real call. |
+| **Real demo** | The deployed studio generates and renders actual OpenUI Lang, accepts votes, refines without losing compatible state, restores with Undo, runs a timer and exports the session. | [Production verification](docs/production-proof.json): **3 HTTP 200 Gateway responses, 17 passed browser checks, no browser errors**, plus the real screenshots and exported programs below. The required video on the camera-native surface still needs to be recorded. |
+| **Audience reaction** | The reveal is “the conversation becomes a usable card inside the call”; a poll, budget split or timebox makes that concrete. | [One-minute camera-first demo script](docs/DEMO.md). Independent audience reactions, testimonials and upvote counts have **not** been verified or claimed. |
+
+OpenUI does real work: the server generates the system prompt from our component spec; Gateway returns OpenUI Lang; the actual `<Renderer>` draws interactive cards. Votes and timer controls update local OpenUI state, not a hard-coded screenshot or another model response.
+
+## Verified production proof
+
+Captured from **[the deployed app](https://hot-mic-virid.vercel.app)** on **19 December 2026**, running source commit **`416d68b`**. All images show real browser UI driven through normal controls, with **Gateway live** visible. Generic prompts were typed; camera and microphone stayed off. These are not mockups, synthetic camera scenes or offline Demo-mode captures.
+
+| Proof artifact | What it records |
+|---|---|
+| [Production verification JSON](docs/production-proof.json) | UTC capture times, deployment ID, source commit, actual HTTP status/mode, passed checks, exact generated programs, screenshot/export SHA-256 hashes and explicit unverified items. This is a recorded project smoke test, not an independent attestation. |
+| [Real exported session](docs/session-example.json) | The two generated card programs, the bookmarked poll with two Goa votes and its locked state, the reset timer and the local decision. Downloaded using **Export JSON** in the actual app. No API keys, audio, video or private call content. |
+| [Commit-specific GitHub CI](https://github.com/LSUDOKO/hot-mic/actions/runs/50501177774) | Passing lint, type checking, unit tests and Chromium end-to-end tests for the same source commit. Local verification passed **197 unit tests** and **22 browser tests** (13 studio + 9 extension). CI browser tests use Demo mode and fake camera; they are separate from the real Gateway run above. |
+
+The hosted API also returned **400** for an invalid request, **403** for an untrusted browser origin and **204** for the Google Meet preflight. CORS is not authentication, and preflight success is not proof of remote video delivery.
+
+### Refine without losing the vote
+
+Typed: **“Options for the offsite: Goa, Manali or Jaipur.”** Tapped Goa twice, then refined: **“Keep the options and add a note to confirm travel dates.”** Gateway added the note while the same card retained both votes. Undo was then verified to restore the exact original program and both votes.
+
+![Actual production refinement: Gateway adds a travel-date note while retaining two Goa votes and exposing Undo](docs/production-refinement.jpg)
+
+The hero image above shows the next step: Undo, Bookmark and **Lock it in** capture Goa as a **local decision**, not a Slack delivery or a remote guest vote.
+
+### A working five-minute timebox
+
+Typed via the normal starter: **“Timebox the discussion for 5 minutes.”** Gateway generated `Timer("Discussion", 300)`. Start counted down, Pause stopped it, and Reset returned it to **5:00**. Focus one card changes the visible card without clearing session history.
+
+![Actual production Gateway timer after Start, Pause and Reset, with focused-card controls and retained session history](docs/production-timebox.jpg)
+
+### Mobile, without a mock phone frame
+
+The same production session at **390 × 844**, using the system light theme and reduced motion. This is a crop of the real browser screenshot to its original viewport; no device mockup or interface data was added. The run verified no horizontal overflow, a usable composer and an explicit clean-stage exit.
+
+<img src="docs/production-mobile.jpg" alt="Real 390-pixel production mobile viewport with Gateway live, a focused five-minute timer and camera off" width="390" />
+
+### Reproduce the live studio proof
+
+1. Open the [live studio](https://hot-mic-virid.vercel.app). Leave the camera, mic and local saving off.
+2. Type the offsite prompt above; wait for **Gateway live** and **OpenUI · ready**. Tap Goa twice.
+3. Refine with the travel-date note; verify the votes stay at two. Undo, Bookmark and Lock it in.
+4. Choose **Timebox**. Start, Pause and Reset it; enable **Focus one card**.
+5. Export JSON and Markdown. Inspect the JSON programs/state and resize to mobile; enter and exit clean stage.
+
+Generated wording may vary. If the indicator says **Demo mode**, that run is not evidence of Gateway inference. Presenter tallies do not let attendees click video pixels remotely.
+
+### Submission checklist
+
+The [official rules](https://www.burnthechat.com/#panel-rules) require a name, one-liner, track, repo/package link and an approximately one-minute **YouTube or Loom video**; Wildcard must show it running on the real surface. A public **X or LinkedIn post tagging @openuidev / OpenUI with the build link** is also required. Screenshots and CI are supporting evidence, not substitutes.
+
+- [x] Public OpenUI implementation, install steps and a working live studio.
+- [x] Real Gateway screenshots, interaction checks and exported session evidence.
+- [ ] Attach and verify the one-minute video on the real camera-native surface; use a consenting participant or a second device you control. [Recording script](docs/DEMO.md).
+- [ ] Provide and verify the required public X/LinkedIn post; no post was published by this session.
+- [ ] Save and verify the buildathon entry with **Wildcard**, the repository link and the video URL; entry acceptance has not been verified here.
+
+**Entries and edits close 20 December 2026 at 11:59 PM PT** — **21 December, 07:59 UTC / 13:29 IST**. Real microphone speech, air pinch, OBS Virtual Camera and multi-person Meet delivery remain manual verification steps, not claims made by these screenshots.
 
 ## What it does
 
@@ -46,8 +116,6 @@ The studio offers explicit camera start/stop, device and mirror controls, scene 
 - 📌 **Decisions rail**: `@LogDecision` pins what the call agreed on, and posts it to Slack if you connect a webhook
 - ✋ **Air pinch**: MediaPipe hand tracking turns a pinch into a click (and a pinch-drag into a slider move)
 - 🎬 **Stage mode** (`S`): hides every control so OBS sends only you + the cards into Meet / Zoom
-
-![Earlier camera-stage view, before the studio redesign](docs/stage-mode.jpg)
 
 ## How OpenUI is used
 
@@ -79,7 +147,7 @@ webcam ◀── <Renderer library={hud}> ◀── streamed OpenUI Lang ◀┘
 Needs Node 22+ and Chrome or Edge (for the Web Speech API).
 
 ```bash
-git clone https://github.com/LSUDOKO/hot-mic.git
+git clone --branch feat/meet-extension https://github.com/LSUDOKO/hot-mic.git
 cd hot-mic
 npm install
 cp .env.example .env.local
@@ -87,7 +155,7 @@ npx @openuidev/cli@latest generate-api-key   # creates a THESYS_API_KEY; put it 
 npm run dev
 ```
 
-Open http://localhost:3000. Choose **Start camera** if you want video; capture is off initially. Press **Mic** and talk, or type a sentence and press **Burn**. The backend indicator reports Demo or Gateway only after an actual response.
+Open http://localhost:3000. Choose **Start camera** if you want video; capture is off initially. Press **Start mic** and talk, or type a sentence and press **Burn**. The backend indicator reports Demo or Gateway only after an actual response.
 
 **No key?** Run demo mode. A small rule-based writer produces real OpenUI Lang for the same library, so the whole renderer path still runs:
 
@@ -108,8 +176,8 @@ HOTMIC_DEMO=1 npm run dev
 
 The extension puts the cards straight into the camera Meet sends. No OBS, nothing for the other people on the call to install.
 
-1. Download `hot-mic-extension.zip` from the [latest release](https://github.com/LSUDOKO/hot-mic/releases/latest) and unzip it, or build it: `npm run build:extension` (output in `extension/dist`).
-2. Open `chrome://extensions` (or `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and pick the unzipped folder.
+1. Build the current `feat/meet-extension` source with `npm run build:extension` (output in `extension/dist`). The production proof is tied to this source; an older release ZIP may not contain the same studio or sharing safeguards.
+2. Open `chrome://extensions` (or `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and pick `extension/dist`.
 3. Open or join a call on **meet.google.com**. The **Hot Mic** dock appears at the bottom left.
 4. Press **Mic** and talk, or type a sentence and press **Burn**. Card sharing starts **off**. Deliberately enable sharing and select placement/size to send the card column. You operate polls, sliders, timers and refinement in the dock; the outgoing camera carries their pixels.
 5. Turn sharing off or clear the cards to remove the overlay immediately. Collapsing the dock preserves interaction state. Muting the video track must remain black, including the overlay.
@@ -160,13 +228,12 @@ npm run build:extension   # Meet extension -> extension/dist (HOTMIC_API=... to 
 
 ### What is tested, and what is not
 
-| Covered automatically | Manual only |
-|---|---|
-| Every prompt example parses with zero errors against the spec | Real microphone speech recognition |
-| Real programs rendered through `<Renderer>`: `@ToAssistant`, `@LogDecision`, poll state, split math | An actual hand pinching on a real webcam |
-| Request validation, Slack escaping, trigger gate, pinch geometry | OBS virtual camera into Meet / Zoom |
-| End to end in Chromium with a fake camera: burn, vote, lock in, refine, stage mode | Live Gateway output quality (needs your key) |
-| The real extension loaded into Chromium on a stand-in Meet page with Meet's CSP: the camera track Meet gets carries the card column, and stops the real camera when Meet stops it | A real Meet call with other people |
+| Verification surface | Observed result | What it does not prove |
+|---|---|---|
+| **Deployed Gateway studio**, 19 December 2026 | 17 passed interaction checks, 3 real Gateway responses, JSON/Markdown downloads and no browser errors; [recorded evidence](docs/production-proof.json) | Every possible model output, real speech, webcam gestures or remote call delivery |
+| **Unit tests, lint and types** for `416d68b` | 197 local unit tests passed; [CI core job passed](https://github.com/LSUDOKO/hot-mic/actions/runs/50501177774/job/155824652280). Covers prompt/spec, reducer, renderer state, transport, validation, sessions, speech lifecycle and timer logic. | Hardware or network conditions outside the test environment |
+| **13 studio browser tests** | Camera opt-in/retry, the seven card kinds, polls/decisions, split math, refine/Undo, timer controls, sessions/exports, mobile and theme controls | CI uses rule-based Demo mode and fake camera, not live inference |
+| **9 unpacked-extension browser tests** | Actual camera-track pixels on a stand-in Meet page, sharing off/clear, layout/size, retained poll state, backend mode/export, black native mute and source cleanup; [CI browser job passed](https://github.com/LSUDOKO/hot-mic/actions/runs/50501177774/job/155824652005) | A real Google Meet call with other people, real microphone recognition, real air pinch or OBS Virtual Camera |
 
 ## Project layout
 

@@ -21,6 +21,6 @@ Build and load the extension, confirm the hosted backend is configured for Gatew
 - The official event deadline is December 20, 2026, 11:59 PM PT (December 21, 07:59 UTC / 13:29 IST). Recheck the official event page before submission.
 - Supply name, one-liner, Wildcard track, repository/package link and an approximately one-minute YouTube/Loom demo. Publish the required X/LinkedIn post tagging OpenUI with the build link yourself; this session does not publish anything.
 - Do not record a rule-based Demo-mode run as Gateway inference. Do not claim real speech, pinch, OBS or multi-person Meet verification until you perform it.
-- The README studio screenshot is a local Demo-mode run with camera off. Replace it with your consenting live-demo capture if desired; the older camera-stage image predates the redesign.
+- The README screenshots show the deployed studio using real Gateway responses with camera and microphone off. The linked production proof records the requests, generated programs, exports and screenshot hashes; it does not prove real Meet delivery or replace the required video.
 
 Tips: speak each phrase as one sentence and pause; use the wake phrase or B if the gate skips it. Keep at most three cards and clear between takes. Never expose API keys, private call content or webhook URLs in recordings.
