@@ -22,6 +22,21 @@ Hot Mic turns spoken or typed meeting moments into interactive OpenUI cards that
 
 Project website: https://claude.ai/artifact/JUtTr9vejnCKcNRpHKDfvw
 
+## See it in motion
+
+<table>
+<tr>
+<td width="50%"><img src="docs/gifs/poll.gif" alt="A spoken question becomes a live poll in the camera" width="100%"/><br/><sub><b>Say it.</b> “Goa, Manali or Coorg?” becomes a poll you can vote on.</sub></td>
+<td width="50%"><img src="docs/gifs/monid.gif" alt="A live NVIDIA quote fetched through Monid" width="100%"/><br/><sub><b>Ask for live facts.</b> Monid fetches the Nasdaq quote; OpenUI draws it.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/gifs/cards3d.gif" alt="Real Hot Mic cards" width="100%"/><br/><sub><b>Nine card types</b>, all real output from the app.</sub></td>
+<td width="50%"><img src="docs/gifs/meet.gif" alt="Hot Mic card visible to everyone on a call" width="100%"/><br/><sub><b>Everyone on the call sees it.</b> It is just your camera feed.</sub></td>
+</tr>
+</table>
+
+*Clips come from the demo film: real Hot Mic recordings with live OpenUI Gateway and Monid calls. People are generated stand-ins.*
+
 ## The 30-second version
 
 1. Speak on a call or type a meeting moment.
