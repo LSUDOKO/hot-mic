@@ -217,19 +217,21 @@ test("mobile composer, field-safe shortcuts, placement and focused card navigati
   await expect(input).toBeVisible();
 });
 
-test("chrome follows system theme while broadcast cards retain contrast", async ({ page }) => {
+test("studio stays dark in both system themes and cards keep their contrast", async ({ page }) => {
   await say(page, "we crossed 1200 users");
   await expect(completedCards(page)).toHaveCount(1);
+  const read = () => page.evaluate(() => ({
+    body: getComputedStyle(document.body).backgroundColor,
+    heading: getComputedStyle(document.querySelector(".studio-compose h2")!).color,
+    card: getComputedStyle(document.querySelector(".hud-card")!).backgroundColor,
+  }));
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  for (const selector of [".stage-brand h1", ".studio-compose h2", ".studio-panel-heading h2", ".studio-save__toggle"]) {
-    await expect(page.locator(selector)).toHaveCSS("color", "rgb(36, 38, 38)");
-  }
-  const light = await page.locator(".hud-card").evaluate((element) => getComputedStyle(element).backgroundColor);
-  const chromeLight = await page.locator(".studio-compose").evaluate((element) => getComputedStyle(element).backgroundColor);
+  const light = await read();
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect(page.locator(".studio-compose h2")).toHaveCSS("color", "rgb(241, 241, 236)");
-  expect(await page.locator(".hud-card").evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(light);
-  expect(await page.locator(".studio-compose").evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(chromeLight);
+  const dark = await read();
+  expect(light).toEqual(dark);
+  expect(dark.body).toBe("rgb(0, 0, 0)");
+  expect(dark.heading).toBe("rgb(236, 238, 231)");
 });
 
 test("burn API rejects bad requests", async ({ request }) => {

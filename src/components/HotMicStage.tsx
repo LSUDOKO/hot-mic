@@ -66,7 +66,7 @@ export function HotMicStage() {
   return (
     <main className={`stage${stage ? " is-stage" : ""}${focusOne ? " is-focused" : ""}`} data-placement={placement} data-size={size}>
       <header className="studio-header">
-        <div className="stage-brand"><span className="stage-brand__mark" aria-hidden /><h1>Hot Mic<span>Wildcard studio</span></h1></div>
+        <div className="stage-brand"><span className="stage-brand__mark" aria-hidden><svg viewBox="0 0 64 64" fill="none"><rect x="20" y="6" width="20" height="32" rx="10" fill="#eceee7"/><path d="M25 17h10M25 23h10M25 29h7" stroke="#000" strokeWidth="3" strokeLinecap="round"/><path d="M13 30a17 17 0 0 0 34 0M30 47v8M21 57h18" stroke="#eceee7" strokeWidth="4" strokeLinecap="round"/><circle cx="42" cy="10" r="6" fill="#e5383b"/><path d="M50 3l-3 3M53 10h-4M49 16l-2-2" stroke="#ff6b6b" strokeWidth="2.4" strokeLinecap="round"/></svg></span><h1>Hot Mic<span>Wildcard studio</span></h1></div>
         <div className="studio-header__right">
           <span className="studio-mode" data-mode={mode} role="status"><span aria-hidden />{mode === "gateway" ? "Gateway live" : mode === "demo" ? "Demo mode" : "Not connected"}</span>
           <span className="studio-header__label">A thought, made tangible.</span>
