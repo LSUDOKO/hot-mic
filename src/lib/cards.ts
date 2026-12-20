@@ -16,6 +16,8 @@ export type Card = {
   bookmarked?: boolean;
   revision?: number;
   candidate?: { program: string; history: Card["history"]; ask: string };
+  /** Monid endpoint that supplied live data for the card, e.g. "Nasdaq". */
+  source?: string;
 };
 export type CardAction =
   | { type: "start"; id: string; requestId?: string; utterance: string; history?: Card["history"]; replaces?: string }
@@ -28,6 +30,7 @@ export type CardAction =
   | { type: "bookmark"; id: string }
   | { type: "restore"; cards: Card[] }
   | { type: "dismiss"; id: string }
+  | { type: "source"; id: string; source: string }
   | { type: "clear" };
 
 export function cardsReducer(cards: Card[], action: CardAction): Card[] {
@@ -63,6 +66,7 @@ export function cardsReducer(cards: Card[], action: CardAction): Card[] {
     });
     case "restore": return action.cards.slice(-MAX_CARDS).map((c) => ({ ...c, status: "done", requestId: undefined, candidate: undefined, revision: (c.revision ?? 0) + 1 }));
     case "dismiss": return cards.filter((c) => c.id !== action.id);
+    case "source": return cards.map((c) => c.id === action.id ? { ...c, source: action.source } : c);
     case "clear": return [];
   }
 }

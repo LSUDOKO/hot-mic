@@ -11,6 +11,7 @@ Hot Mic turns spoken or typed meeting moments into interactive OpenUI cards that
 [![CI](https://img.shields.io/github/actions/workflow/status/LSUDOKO/hot-mic/ci.yml?label=CI&color=e5383b&labelColor=000000)](https://github.com/LSUDOKO/hot-mic/actions/workflows/ci.yml)
 [![Wildcard](https://img.shields.io/badge/Burn%20the%20Chat-Wildcard-e5383b?labelColor=000000)](https://www.burnthechat.com/)
 [![OpenUI](https://img.shields.io/badge/built%20with-OpenUI-e5383b?labelColor=000000)](https://openui.com/)
+[![Monid](https://img.shields.io/badge/built%20with-Monid-e5383b?labelColor=000000)](https://monid.ai)
 [![License](https://img.shields.io/badge/license-MIT-e5383b?labelColor=000000)](LICENSE)
 
 </div>
@@ -74,6 +75,35 @@ Finally, the web studio's [air pinch](src/hooks/usePinch.ts) can press a card co
 | `generateSystemPrompt` | Builds the Gateway prompt from the spec and [prompt options](src/lib/hud/prompt-options.ts) in [gateway.ts](src/lib/gateway.ts). |
 | Gateway streaming | [The burn route](src/app/api/burn/route.ts) streams live OpenUI Lang to the client. |
 
+## Live data with Monid
+
+Meetings stall on “what is X right now?” Hot Mic hears the question and fetches the real fact through [Monid](https://monid.ai), a tool gateway for agents with one key, one balance and pay-per-call access. OpenUI turns it into a card in your camera, labelled `Live data · via Monid · <source>`.
+
+<img src="docs/monid-live.jpg" alt="Live Nasdaq quote in a Hot Mic card" width="100%" />
+
+*A live Nasdaq quote fetched through Monid and rendered by OpenUI. The person is a generated stand-in camera image.*
+
+1. The `planLookup` intent gate selects live-data questions.
+2. Monid receives `POST /v1/run`; it returns synchronously or Hot Mic polls `/v1/runs/:id`.
+3. Output is trimmed and passed to the OpenUI Gateway as labelled untrusted data.
+4. The card streams back with an `X-Hotmic-Source` response header.
+5. A provenance chip is rendered on the card and drawn into the camera.
+
+| Provider and endpoint | Used for | Returns |
+|---|---|---|
+| `nasdaq /get_stock_quote` | Recognised company or `$TICKER` stock price questions | A stock quote |
+| `parallel /search` (fast mode) | Latest news, weather, look-ups and other live questions | Web search results |
+
+**Guardrails**
+
+- Off unless `MONID_API_KEY` is set; never used in demo mode.
+- Only new cards matching the live-data intent are eligible.
+- An 8-second deadline falls back to writing the card without live data.
+- `HOTMIC_MONID_DAILY_CAP` limits calls per server instance (default 300).
+- Fetched data is labelled untrusted; the key stays on the server.
+
+**Try it:** “what is nvidia stock trading at right now” or “what is the latest news on the James Webb telescope”.
+
 ## How it works
 
 ```mermaid
@@ -81,6 +111,8 @@ flowchart LR
     A[Speech or typing] --> B[Trigger gate / direct burn]
     B --> C["/api/burn"]
     C --> D[OpenUI Gateway]
+    C --> M[Optional Monid lookup]
+    M --> D
     D --> E[Streamed OpenUI Lang]
     E --> F[OpenUI Renderer]
     F --> G[html-to-image snapshot]
@@ -125,7 +157,7 @@ The [HUD library](src/lib/hud/library.tsx) defines these components. Examples ar
 2. Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select `extension/dist`.
 3. Open Google Meet. Use the Hot Mic dock to speak or type, then deliberately enable **Share cards on camera**. Operate the cards in the dock; attendees see the result in your video.
 
-**Local development:** Node 22 and Chrome are recommended. Set `THESYS_API_KEY` in `.env.local` for Gateway, then run:
+**Local development:** Node 22 and Chrome are recommended. Set `THESYS_API_KEY` in `.env.local` for Gateway. Optionally set `MONID_API_KEY` to enable live data and `HOTMIC_MONID_DAILY_CAP` to set the daily call cap (default 300), then run:
 
 ```bash
 npm install
@@ -166,6 +198,7 @@ docs/             Demo script, production proof and brand assets
 
 - [x] Public OpenUI implementation, install steps and a working live studio.
 - [x] Real Gateway screenshots, interaction checks and exported session evidence.
+- [ ] Tick Best Use of Monid on the entry.
 - [ ] Attach and verify the one-minute video on the real camera-native surface; use a consenting participant or a second device you control. [Recording script](docs/DEMO.md).
 - [ ] Provide and verify the required public X/LinkedIn post; no post was published by this session.
 - [ ] Save and verify the buildathon entry with **Wildcard**, the repository link and the video URL; entry acceptance has not been verified here.

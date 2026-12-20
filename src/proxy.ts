@@ -23,7 +23,7 @@ export function proxy(request: NextRequest) {
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Accept",
-      "Access-Control-Expose-Headers": "X-Hotmic-Mode, Retry-After",
+      "Access-Control-Expose-Headers": "X-Hotmic-Mode, X-Hotmic-Source, Retry-After",
       "Access-Control-Max-Age": "86400",
     });
   }

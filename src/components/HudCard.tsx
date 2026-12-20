@@ -39,6 +39,7 @@ export const HudCard = memo(function HudCard({ card, onAction, onDismiss, onStat
   return (
     <div className="stage-card" data-card-id={card.id} data-status={card.status}>
       <div className="stage-card__said" title={card.utterance}>“{card.utterance}”</div>
+      {card.source && <div className="stage-card__source"><span aria-hidden>●</span> Live data · via Monid · {card.source}</div>}
       {usable || card.status === "streaming" ? <CardContent key={card.revision ?? 0} card={card} onAction={onAction} onState={onState} /> : null}
       {!card.program && busy && <div className="hud-card stage-card__loading" role="status">Building your card…</div>}
       {card.status === "error" && <div className="stage-card__error" role="alert">

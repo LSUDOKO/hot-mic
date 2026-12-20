@@ -22,6 +22,7 @@ export async function streamBurn(
   signal?: AbortSignal,
   apiBase = "",
   onMode?: (mode: "demo" | "gateway") => void,
+  onSource?: (source: string) => void,
 ): Promise<string> {
   const controller = new AbortController();
   const abort = () => controller.abort(signal?.reason ?? new DOMException("Cancelled", "AbortError"));
@@ -56,6 +57,8 @@ export async function streamBurn(
     responseBody = res.body;
     const mode = res.headers.get("x-hotmic-mode");
     if (mode === "demo" || mode === "gateway") onMode?.(mode);
+    const source = res.headers.get("x-hotmic-source");
+    if (source) onSource?.(source.slice(0, 60));
     const contentType = res.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
     if (res.body) reader = res.body.getReader();
     if (!res.ok || !res.body || contentType === "application/json") {

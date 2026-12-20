@@ -59,6 +59,8 @@ kbd { display: inline-block; min-width: 16px; padding: 0 3px; font-family: var(-
 .stage-card-slot { min-width: 0; flex: 0 0 auto; pointer-events: auto; }
 .stage-card { --ink: #f2f3ed; --muted: #beb8b8; --line: #5d5757; --ember: #e5383b; display: flex; flex-direction: column; gap: 5px; color: var(--ink); }
 .stage-card__said { font-size: 11px; line-height: 1.5; padding: 6px 9px; border: 1px solid #4e4848; border-radius: 5px; color: #ddd7d7; background: #1d1717ed; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-card__source { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid #e5383b66; border-radius: 999px; background: #3d0b0dee; color: #ffd6d6; font: 600 10px/1.4 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
+.stage-card__source span { color: #ff6b6b; }
 .stage-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 5px 6px; border: 1px solid #4e4848; border-radius: 6px; background: #1f1919eF; font-size: 10px; color: #ddd7d7; }
 .stage-card__meta button, .stage-card__controls button { min-height: 32px; padding: 5px 8px; border: 1px solid #605a5a; border-radius: 5px; background: #312b2b; color: #f2f3ed; font-size: 10px; font-weight: 550; box-shadow: inset 0 1px #ffffff0c, 0 1px 0 #0e0808; }
 .stage-card__meta button:hover:not(:disabled), .stage-card__controls button:hover:not(:disabled) { background: #443e3e; }
