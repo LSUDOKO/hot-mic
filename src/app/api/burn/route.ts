@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import { MAX_BODY_BYTES, parseBurnBody, toMessages } from "@/lib/burn-request";
 import { chunk, demoProgram, demoRefine } from "@/lib/demo-burn";
 import { demoMode, gateway, modelId, systemPrompt } from "@/lib/gateway";
+import { ground, groundedUtterance } from "@/lib/monid";
 
 const NDJSON = "application/x-hotmic-ndjson";
 const TEXT_HEADERS = {
@@ -134,6 +135,7 @@ export async function POST(request: Request) {
     if (!parsed.ok) return jsonError(parsed.status, parsed.error);
     scope.progress();
     let mode: "demo" | "gateway";
+    let source: string | undefined;
     let parts: AsyncIterator<string>;
     if (demoMode()) {
       mode = "demo";
@@ -155,10 +157,15 @@ export async function POST(request: Request) {
           "missing_key",
         );
       }
+      // New cards only: a live fact asked on the call is fetched through Monid first.
+      const live = parsed.data.history?.length ? null : await scope.wait(() => ground(parsed.data.utterance, { signal: scope.signal }));
+      scope.progress();
+      source = live?.source; // ASCII only: HTTP headers are Latin-1
+      const turn = live ? { ...parsed.data, utterance: groundedUtterance(parsed.data.utterance, live) } : parsed.data;
       const completion = await scope.wait(() => client.chat.completions.create(
         {
           model: modelId(),
-          messages: [{ role: "system", content: systemPrompt }, ...toMessages(parsed.data)],
+          messages: [{ role: "system", content: systemPrompt }, ...toMessages(turn)],
           stream: true,
         },
         { signal: scope.signal, maxRetries: 0 },
@@ -223,6 +230,7 @@ export async function POST(request: Request) {
         ...TEXT_HEADERS,
         "Content-Type": events ? `${NDJSON}; charset=utf-8` : TEXT_HEADERS["Content-Type"],
         "X-Hotmic-Mode": mode,
+        ...(source ? { "X-Hotmic-Source": source } : {}),
       },
     });
   } catch (error) {

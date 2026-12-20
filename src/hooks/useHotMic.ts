@@ -118,7 +118,8 @@ export function useHotMic(apiBase = "") {
     try {
       const program = await streamBurn({ utterance: text, history: opts?.history }, (p) => {
         if (ownsRequest()) dispatch({ type: "text", id, requestId, program: p });
-      }, ctrl.signal, apiBase, (value) => { if (ownsRequest()) setMode(value); });
+      }, ctrl.signal, apiBase, (value) => { if (ownsRequest()) setMode(value); },
+      (source) => { if (ownsRequest()) dispatch({ type: "source", id, source }); });
       if (!ownsRequest()) return;
       const error = validateProgram(program);
       if (error) throw new BurnError(error, 422, "invalid_program");

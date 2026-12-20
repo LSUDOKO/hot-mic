@@ -23,7 +23,7 @@ describe("API proxy CORS", () => {
     expect(res.headers.get("vary")).toContain("Origin");
     expect(res.headers.get("access-control-allow-origin")).toBe(origin ?? null);
     if (origin) {
-      expect(res.headers.get("access-control-expose-headers")).toBe("X-Hotmic-Mode, Retry-After");
+      expect(res.headers.get("access-control-expose-headers")).toBe("X-Hotmic-Mode, X-Hotmic-Source, Retry-After");
       expect(res.headers.get("access-control-allow-headers")).toBe("Content-Type, Accept");
     }
     expect(allow).toHaveBeenCalledExactlyOnceWith("local");
