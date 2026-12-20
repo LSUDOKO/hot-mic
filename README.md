@@ -98,7 +98,7 @@ Meetings stall on “what is X right now?” Hot Mic hears the question and fetc
 
 - Off unless `MONID_API_KEY` is set; never used in demo mode.
 - Only new cards matching the live-data intent are eligible.
-- An 8-second deadline falls back to writing the card without live data.
+- A 12-second deadline falls back to writing the card without live data.
 - `HOTMIC_MONID_DAILY_CAP` limits calls per server instance (default 300).
 - Fetched data is labelled untrusted; the key stays on the server.
 

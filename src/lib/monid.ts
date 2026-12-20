@@ -11,7 +11,7 @@
  */
 
 const API = "https://api.monid.ai/v1";
-const DEADLINE_MS = 8_000;
+const DEADLINE_MS = 12_000; // Nasdaq quotes take 6–8 s end to end
 const POLL_MS = 900;
 const MAX_CONTEXT = 1_800;
 
