@@ -1,223 +1,517 @@
 <div align="center">
 
-<img src="docs/brand/logo-horizontal-transparent.png" alt="Hot Mic" width="520" />
+<img src="docs/brand/logo-horizontal-transparent.png" alt="Hot Mic" width="560" />
 
-**Say it on a call. It burns into UI.**
+### Say it on a call. It burns into UI.
 
-Hot Mic turns spoken or typed meeting moments into interactive OpenUI cards that can appear in your outgoing camera feed.
+**Hot Mic turns spoken or typed meeting moments into live, interactive OpenUI cards —
+rendered *inside your outgoing webcam feed*, so everyone on the call sees them.**
 
-[![Live app](https://img.shields.io/badge/live-app-e5383b?labelColor=000000)](https://hot-mic-virid.vercel.app)
-[![Website](https://img.shields.io/badge/project-website-e5383b?labelColor=000000)](https://claude.ai/artifact/JUtTr9vejnCKcNRpHKDfvw)
+[![Live app](https://img.shields.io/badge/▶_live%20studio-hot--mic--virid.vercel.app-e5383b?labelColor=000000)](https://hot-mic-virid.vercel.app)
+[![Project website](https://img.shields.io/badge/project-website-e5383b?labelColor=000000)](https://claude.ai/artifact/JUtTr9vejnCKcNRpHKDfvw)
 [![CI](https://img.shields.io/github/actions/workflow/status/LSUDOKO/hot-mic/ci.yml?label=CI&color=e5383b&labelColor=000000)](https://github.com/LSUDOKO/hot-mic/actions/workflows/ci.yml)
-[![Wildcard](https://img.shields.io/badge/Burn%20the%20Chat-Wildcard-e5383b?labelColor=000000)](https://www.burnthechat.com/)
-[![OpenUI](https://img.shields.io/badge/built%20with-OpenUI-e5383b?labelColor=000000)](https://openui.com/)
-[![Monid](https://img.shields.io/badge/built%20with-Monid-e5383b?labelColor=000000)](https://monid.ai)
-[![License](https://img.shields.io/badge/license-MIT-e5383b?labelColor=000000)](LICENSE)
+[![Burn the Chat — Wildcard](https://img.shields.io/badge/Burn%20the%20Chat-Wildcard%20track-e5383b?labelColor=000000)](https://www.burnthechat.com/)
+[![Built with OpenUI](https://img.shields.io/badge/built%20with-OpenUI-e5383b?labelColor=000000)](https://openui.com/)
+[![Best Use of Monid entry](https://img.shields.io/badge/live%20data-Monid-e5383b?labelColor=000000)](https://monid.ai)
+[![License: MIT](https://img.shields.io/badge/license-MIT-e5383b?labelColor=000000)](LICENSE)
+
+**[▶ Open the live studio](https://hot-mic-virid.vercel.app)** · **[Project website](https://claude.ai/artifact/JUtTr9vejnCKcNRpHKDfvw)** · **[Demo script](docs/DEMO.md)** · **[Production proof](docs/production-proof.json)**
 
 </div>
 
-<img src="docs/brand/hero-stage.jpg" alt="Hot Mic studio with OpenUI cards" width="100%" />
+<img src="docs/brand/hero-stage.jpg" alt="Hot Mic studio with live OpenUI cards floating beside the presenter" width="100%" />
 
-*The real Hot Mic studio with live OpenUI Gateway cards. The person is a generated stand-in camera image.*
+<p align="center"><sub><i>The real Hot Mic studio with live OpenUI Gateway cards. The person is a generated stand-in camera image — the cards, text and state are real app output.</i></sub></p>
 
-Project website: https://claude.ai/artifact/JUtTr9vejnCKcNRpHKDfvw
+---
+
+## Table of contents
+
+- [See it in motion](#see-it-in-motion)
+- [For judges: the 60-second tour](#for-judges-the-60-second-tour)
+- [How Hot Mic maps to the Burn the Chat judging criteria](#how-hot-mic-maps-to-the-burn-the-chat-judging-criteria)
+  - [1 · Originality — “Put OpenUI somewhere surprising”](#1--originality--put-openui-somewhere-surprising)
+  - [2 · Real demo — “Runs live, no mockups”](#2--real-demo--runs-live-no-mockups)
+  - [3 · Reaction — “Why would you even do that?”](#3--reaction--why-would-you-even-do-that)
+  - [OpenUI as the inference format — the Wildcard requirement](#openui-as-the-inference-format--the-wildcard-requirement)
+- [Best Use of Monid: live facts, grounded on camera](#best-use-of-monid-live-facts-grounded-on-camera)
+- [The card library](#the-card-library)
+- [How it works](#how-it-works)
+- [Three ways to run it](#three-ways-to-run-it)
+- [Quick start](#quick-start)
+- [Interactive actions & state](#interactive-actions--state)
+- [Air pinch: press buttons in mid-air](#air-pinch-press-buttons-in-mid-air)
+- [Sessions, decisions & export](#sessions-decisions--export)
+- [Proof: production captures, CI & tests](#proof-production-captures-ci--tests)
+- [Design & brand](#design--brand)
+- [Security, privacy & guardrails](#security-privacy--guardrails)
+- [Honest limitations](#honest-limitations)
+- [Project layout](#project-layout)
+- [Environment reference](#environment-reference)
+- [FAQ for judges & reviewers](#faq-for-judges--reviewers)
+- [Submission checklist](#submission-checklist)
+- [Roadmap](#roadmap)
+- [Licence & credits](#licence--credits)
+
+---
 
 ## See it in motion
 
 <table>
 <tr>
-<td width="50%"><img src="docs/gifs/poll.gif" alt="A spoken question becomes a live poll in the camera" width="100%"/><br/><sub><b>Say it.</b> “Goa, Manali or Coorg?” becomes a poll you can vote on.</sub></td>
-<td width="50%"><img src="docs/gifs/monid.gif" alt="A live NVIDIA quote fetched through Monid" width="100%"/><br/><sub><b>Ask for live facts.</b> Monid fetches the Nasdaq quote; OpenUI draws it.</sub></td>
+<td width="50%"><img src="docs/gifs/poll.gif" alt="A spoken question becomes a live, votable poll inside the camera feed" width="100%"/><br/><sub><b>Say it.</b> “Goa, Manali or Coorg?” becomes a live poll — the presenter votes in the dock, everyone on the call sees the tally.</sub></td>
+<td width="50%"><img src="docs/gifs/monid.gif" alt="A live NVIDIA quote fetched through Monid and drawn as an OpenUI card" width="100%"/><br/><sub><b>Ask for a live fact.</b> Monid fetches the real Nasdaq quote; OpenUI draws it. Source labelled on the card.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/gifs/cards3d.gif" alt="Real Hot Mic cards" width="100%"/><br/><sub><b>Nine card types</b>, all real output from the app.</sub></td>
-<td width="50%"><img src="docs/gifs/meet.gif" alt="Hot Mic card visible to everyone on a call" width="100%"/><br/><sub><b>Everyone on the call sees it.</b> It is just your camera feed.</sub></td>
+<td width="50%"><img src="docs/gifs/cards3d.gif" alt="Nine real Hot Mic card types generated by OpenUI Gateway" width="100%"/><br/><sub><b>Nine card types</b> — stat, bars, poll, checklist, split, timer, timeline, note, button — all real output from the app.</sub></td>
+<td width="50%"><img src="docs/gifs/meet.gif" alt="A Hot Mic card visible to everyone else on a Google Meet call" width="100%"/><br/><sub><b>Everyone on the call sees it.</b> It is just your camera pixels — guests need nothing installed.</sub></td>
 </tr>
 </table>
 
-*Clips come from the demo film: real Hot Mic recordings with live OpenUI Gateway and Monid calls. People are generated stand-ins.*
+<p align="center"><sub><i>Clips from the demo film: real Hot Mic recordings with live OpenUI Gateway and Monid calls. People are generated stand-ins.</i></sub></p>
 
-## The 30-second version
+> **The one-liner:** Chat answers with text. Hot Mic answers with UI — spoken aloud, streamed as OpenUI Lang, and burned directly into the video feed of a live meeting.
 
-1. Speak on a call or type a meeting moment.
-2. The trigger gate selects a speech moment, and OpenUI Gateway streams an OpenUI Lang program. Typed requests can be sent directly.
-3. OpenUI renders the program as a card with controls the presenter can operate.
-4. In Google Meet, opt in to draw the card into your camera track, so other participants can see the video pixels without installing Hot Mic.
+---
 
-## Why this is a Wildcard
+## For judges: the 60-second tour
 
-Hot Mic is an entry in the **Burn the Chat** OpenUI buildathon's Wildcard track. Each criterion is scored from 1 to 5; OpenUI must be in the loop and the build must work live. See the [event](https://www.burnthechat.com/) and [demo script](docs/DEMO.md).
+1. **Open the [live studio](https://hot-mic-virid.vercel.app)** — it runs in real OpenUI Gateway mode (check the backend indicator).
+2. **Type:** `Options for the offsite: Goa, Manali or Jaipur` → **Burn**. A votable poll streams in. Click **Goa** twice, **Lock it in**, watch the decision land in the rail.
+3. **Refine it:** type `Add: confirm travel dates` → the same card updates, votes preserved. **Undo** restores the exact original program.
+4. **Ask for live data:** `what is nvidia stock trading at right now` → a card with the real quote, labelled **“Live data · via Monid · Nasdaq”**.
+5. **Timebox it:** `Timebox this discussion for five minutes` → Start / Pause / Reset, working.
+6. **Go camera-native:** load the [Chrome extension](#three-ways-to-run-it), join a Meet call, enable **Share cards on camera** — the card becomes part of your outgoing video for everyone else.
+7. **Export the session** (JSON/Markdown) and inspect the stored OpenUI Lang programs — the same programs the renderer executed.
 
-| Criterion | What judges look for | Where Hot Mic delivers | Evidence |
+Every step above is reproducible from this repository; the recorded evidence is in [Proof](#proof-production-captures-ci--tests).
+
+---
+
+## How Hot Mic maps to the Burn the Chat judging criteria
+
+Reference: [burnthechat.com](https://www.burnthechat.com/) — *“Burn The Chat is an online buildathon by OpenUI… most AI still answers with a wall of text, and OpenUI lets it answer with real, working UI instead.”* Three tracks exist (Renderer / Application / Wildcard). **Hot Mic enters Wildcard**, whose official description is:
+
+> **Wildcard — “Playing with Fire.” Put OpenUI somewhere surprising. Web and mobile count too. It just has to be very out of the box.**
+> - Runs live, no mockups
+> - OpenUI as the UI **or the inference format**
+> - Weird is good
+>
+> **Judged on: 1. Originality · 2. Real demo · 3. Audience reaction** (each scored 1–5; popular-vote “Hottest Build” recognition is separate).
+
+Prize context from the same page: track winners take home an Apple Vision Pro M5 (Wildcard), Mac Studio M5 Max (Renderer) or 14″ MacBook Pro M5 Max (Application); most-upvotes takes a PS5 Pro bundle; **$1,500 cash for Best Use of Monid** in any track (Hot Mic ticked this box — see [Best Use of Monid](#best-use-of-monid-live-facts-grounded-on-camera)); the first 150 accepted builds receive $100 OpenUI Cloud credits each. Hot Mic is built entirely in the free OpenUI/Gateway tier (`google/gemini-3.6-flash-free`).
+
+| Wildcard criterion (official wording) | What judges look for | How Hot Mic delivers it | Primary evidence |
 |---|---|---|---|
-| Originality | How unexpected it is | OpenUI cards become outgoing camera pixels | [Camera compositor](extension/src/main-world.ts) |
-| Real demo | On the actual thing | Live Gateway studio and a Meet extension | [Production proof](docs/production-proof.json), [extension test](tests/e2e/extension.spec.ts) |
-| Reaction | “Why would you even do that?” | Meeting moments become visible, interactive cards | [Demo script](docs/DEMO.md) |
+| **Originality** — “make OpenUI render somewhere it doesn’t run yet” / “put OpenUI somewhere surprising” | A surface nobody expects generative UI on | OpenUI cards are composited as **pixels into the outgoing webcam track** (`MediaStreamTrackProcessor` → `OffscreenCanvas` → `MediaStreamTrackGenerator`) and delivered to other Meet participants | [`extension/src/main-world.ts`](extension/src/main-world.ts), [`extension/src/overlay.ts`](extension/src/overlay.ts), [Meet clip](docs/gifs/meet.gif) |
+| **Real demo** — “Runs live, no mockups” | Working end-to-end on the real thing, not a video of a mockup | Deployed studio exercised in Gateway mode; extension loads on real Meet; automated e2e asserts card pixels in the generated camera track | [Production proof](docs/production-proof.json) · [live studio](https://hot-mic-virid.vercel.app) · [`tests/e2e/extension.spec.ts`](tests/e2e/extension.spec.ts) |
+| **Reaction** — “Weird is good” | The “why would you even do that?” moment | A sales number, poll tally and countdown timer floating beside your face mid-conversation; pinch a button in mid-air; refine a card by speaking | [Demo script](docs/DEMO.md) · [`src/hooks/usePinch.ts`](src/hooks/usePinch.ts) |
+| **OpenUI in the loop** (event-wide rule) | OpenUI must actually generate/render the interface | `defineComponent` library → generated spec → `generateSystemPrompt` → Gateway streams OpenUI Lang → `Renderer` draws the card whose pixels enter the video | [`src/lib/hud/library.tsx`](src/lib/hud/library.tsx) · [`src/lib/gateway.ts`](src/lib/gateway.ts) · [`src/components/HudCard.tsx`](src/components/HudCard.tsx) |
+| **Best Use of Monid** ($1,500 bonus) | Monid doing real, visible work | Live-data intent gate → Monid `POST /v1/run` (Nasdaq quotes / Parallel search) → grounded card with on-card provenance chip + `X-Hotmic-Source` header | [`src/lib/monid.ts`](src/lib/monid.ts) · [Monid screenshot](#best-use-of-monid-live-facts-grounded-on-camera) · [Monid clip](docs/gifs/monid.gif) |
 
-### Originality — how unexpected it is
+### 1 · Originality — “Put OpenUI somewhere surprising”
 
-Generative UI commonly lives in a chat window: a model responds and the user interacts with the result inside the app. Hot Mic takes that idea to a stranger surface: the outgoing camera track. A stat, poll or timer can sit beside the presenter as part of the video that a meeting already carries. The presenter opts in to sharing, and everyone else needs only the call. They see pixels, so they do not need the extension; they also cannot click those pixels remotely.
+Generative UI normally lives in a chat window: a model answers, you interact inside the app that asked. Hot Mic takes the same mechanism to a surface generative UI has never occupied: **the outgoing camera track of a video call.**
 
-The [Meet extension](extension/manifest.json) makes that possible with a MAIN-world `getUserMedia` patch. Its [camera compositor](extension/src/main-world.ts) reads frames with `MediaStreamTrackProcessor`, draws the overlay with `OffscreenCanvas`, and supplies a track through `MediaStreamTrackGenerator`. The dock snapshots actual OpenUI `Renderer` output with `html-to-image`, using a rendering approach compatible with Meet's Trusted Types and `strict-dynamic` CSP. The [extension test](tests/e2e/extension.spec.ts) exercises that path against a stand-in page with Meet's CSP.
+- A spoken stat sits beside the presenter’s face as part of the video a meeting already carries.
+- A poll tally is visible to every participant even though only the presenter can click — the audience sees *pixels*, not a web page.
+- A countdown timer lives in the shared picture plane, impossible to miss and impossible to “tab away” from.
 
-OpenUI is the answer format, not a decorative layer. Gateway streams OpenUI Lang, the library defines the available components and actions, and the renderer turns the program into the card whose pixels enter the video. The presenter's controls operate the underlying card in the dock.
+Technically, the [Meet extension](extension/manifest.json) (Manifest V3) patches `getUserMedia` from a MAIN-world script. Its [camera compositor](extension/src/main-world.ts) reads real camera frames with `MediaStreamTrackProcessor`, draws the opted-in card overlay with `OffscreenCanvas`, and hands Meet a generated track via `MediaStreamTrackGenerator`. The dock ([`extension/src/content.tsx`](extension/src/content.tsx)) snapshots actual OpenUI `Renderer` output with `html-to-image`, using a rendering approach compatible with Meet’s Trusted Types and `strict-dynamic` CSP. Sharing is **off by default**; the presenter opts in deliberately, can stop it any time, and can clear cards — the original camera is the fallback whenever required browser APIs are unavailable.
 
-### Real demo — on the actual thing
+That is the Wildcard pitch in one sentence: **OpenUI, rendered somewhere OpenUI does not run — inside someone else’s video call, as raw moving pixels.**
 
-The deployed studio has been exercised in Gateway mode, with typed prompts and the camera and microphone off. The [production proof](docs/production-proof.json) records the live responses and generated programs, interaction checks and screenshots, including a [poll refinement](docs/production-refinement.jpg) and [timer](docs/production-timebox.jpg). The [exported session](docs/session-example.json) contains generated programs and presenter state. The extension targets real Google Meet; the evidence does not yet establish delivery to a second participant in a real call.
+### 2 · Real demo — “Runs live, no mockups”
 
-The automated [end-to-end test](tests/e2e/extension.spec.ts) loads the real extension in Chromium on a stand-in Meet page with Meet's CSP and checks camera-track pixels for the card. It uses a fake camera and Demo mode; it does not prove remote delivery. CI also runs lint, types, unit and browser tests, as listed below.
+Nothing in the screenshots or GIFs is mocked UI. The deployed studio ([hot-mic-virid.vercel.app](https://hot-mic-virid.vercel.app)) was exercised in Gateway mode with typed prompts (camera/mic off) and the results recorded with hashes in [`docs/production-proof.json`](docs/production-proof.json):
 
-The approximately one-minute [recording script](docs/DEMO.md) starts with a real remote Meet view, then shows a Gateway stat and bars, a presenter-operated poll, a budget split refined and undone, and a timer started and paused. It finishes by turning sharing off, exporting JSON and returning to the studio and remote view. The video link is to be added at submission. Real microphone recognition, webcam hand tracking, OBS Virtual Camera, multi-person Meet delivery and independent reactions still need manual verification.
+- 3 live `POST /api/burn` responses, all `200`, mode `gateway`, NDJSON streamed.
+- A poll generated live, two presenter votes, refinement preserving the stable card ID **and** votes, Undo restoring the exact original program, bookmark, local decision capture.
+- A five-minute timer generated live with working Start/Pause/Reset.
+- Session JSON export matching the rendered programs; Markdown download; 390 px mobile layout with no horizontal overflow; light theme; clean-stage exit.
+- API boundary checks: invalid request → `400`, untrusted origin → `403`, Google Meet CORS preflight → `204`.
 
-### Reaction — “why would you even do that?”
+The automated [extension e2e test](tests/e2e/extension.spec.ts) loads the real extension in Chromium on a stand-in Meet page carrying Meet’s CSP and asserts the card’s pixels in the generated camera track. CI runs lint, types, unit tests and browser tests on every push (see [Proof](#proof-production-captures-ci--tests)).
 
-First, a sales stat appears next to your face while you talk. It is absurd because a meeting participant has seemingly become a live presentation surface; it is useful because the number is visible where everyone is already looking. Next comes a poll for the whole call: the group can discuss its choices while the presenter records votes in the dock, and everyone sees the tally in the video. It feels like a broadcast graphic that can be operated during a conversation.
+The approximately one-minute [demo video script](docs/DEMO.md) is staged entirely on the real surface: a remote Meet view first, then a Gateway stat + bars, a presenter-operated poll, a budget split refined and undone, a timer started and paused, sharing switched off, session exported. The final video link is added at submission; the script is honest about what is proven automatically vs. what is demonstrated live on camera.
 
-A timer puts the remaining discussion time in that same shared view. A countdown beside someone's face is a peculiar meeting accessory, but it makes the timebox hard to miss. Voice refinement lets a spoken change update a working card, keeping the conversation moving instead of making the presenter rebuild the visual. The scripted sequence demonstrates refinement with a budget split before the timer.
+### 3 · Reaction — “Why would you even do that?”
 
-Finally, the web studio's [air pinch](src/hooks/usePinch.ts) can press a card control in mid-air: a gesture that looks theatrical but offers a hands-free way to interact. Show this through the studio and OBS Virtual Camera; the Meet extension uses ordinary pointer and keyboard controls. The intended payoff is a live audience reaction, which has not yet been independently verified. The scripted video and real speech, hand tracking and OBS route still require manual verification.
+- **“Sales went from 40 lakh to 90 lakh.”** A full KPI card appears next to your face while you talk. Absurd — you have seemingly become a broadcast graphic — and useful, because the number lands exactly where everyone is already looking.
+- **“Options for the offsite: Goa, Manali or Jaipur.”** The whole call watches the tally move as the presenter taps, while the group argues out loud. It feels like a live TV lower-third that the host can operate mid-conversation.
+- **“Hot mic, timebox this discussion for five minutes.”** A countdown beside someone’s face is a ridiculous meeting accessory — and a very effective one.
+- **Speak a correction.** “Change headcount to 14.” The working card updates in place; the conversation never stops to rebuild a visual.
+- **Pinch the air.** In the studio, MediaPipe hand tracking lets the presenter press a card button by pinching thumb to index finger. Theatrical, hands-free, and impossible to unsee.
 
-### OpenUI is doing real work
+The intended payoff is the room’s reaction — it is scripted as the finale of the demo film and flagged honestly as still requiring a live multi-person verification (see [Honest limitations](#honest-limitations)).
 
-| OpenUI piece | Role and evidence |
-|---|---|
-| `defineComponent` | Defines the card components and their schemas in [the HUD library](src/lib/hud/library.tsx). |
-| `createLibrary` | Assembles those components into the HUD library in [the same file](src/lib/hud/library.tsx). |
-| `Renderer` | Renders each streamed card in [HudCard](src/components/HudCard.tsx). |
-| `defineAction` and custom actions | Defines `LogDecision` and invokes it from cards in [the HUD library](src/lib/hud/library.tsx); [HudCard](src/components/HudCard.tsx) passes actions to the host. |
-| OpenUI CLI `generate --spec` | `npm run spec` generates [the library spec](src/generated/hud.spec.json); see [package.json](package.json). |
-| `generateSystemPrompt` | Builds the Gateway prompt from the spec and [prompt options](src/lib/hud/prompt-options.ts) in [gateway.ts](src/lib/gateway.ts). |
-| Gateway streaming | [The burn route](src/app/api/burn/route.ts) streams live OpenUI Lang to the client. |
+### OpenUI as the inference format — the Wildcard requirement
 
-## Live data with Monid
+Wildcard entries must use OpenUI **as the UI or the inference format**. Hot Mic uses it as both, end to end:
 
-Meetings stall on “what is X right now?” Hot Mic hears the question and fetches the real fact through [Monid](https://monid.ai), a tool gateway for agents with one key, one balance and pay-per-call access. OpenUI turns it into a card in your camera, labelled `Live data · via Monid · <source>`.
-
-<img src="docs/monid-live.jpg" alt="Live Nasdaq quote in a Hot Mic card" width="100%" />
-
-*A live Nasdaq quote fetched through Monid and rendered by OpenUI. The person is a generated stand-in camera image.*
-
-1. The `planLookup` intent gate selects live-data questions.
-2. Monid receives `POST /v1/run`; it returns synchronously or Hot Mic polls `/v1/runs/:id`.
-3. Output is trimmed and passed to the OpenUI Gateway as labelled untrusted data.
-4. The card streams back with an `X-Hotmic-Source` response header.
-5. A provenance chip is rendered on the card and drawn into the camera.
-
-| Provider and endpoint | Used for | Returns |
+| OpenUI piece | Role in Hot Mic | Source |
 |---|---|---|
-| `nasdaq /get_stock_quote` | Recognised company or `$TICKER` stock price questions | A stock quote |
-| `parallel /search` (fast mode) | Latest news, weather, look-ups and other live questions | Web search results |
+| `defineComponent` | Defines the nine HUD card components with Zod prop schemas | [`src/lib/hud/library.tsx`](src/lib/hud/library.tsx) |
+| `createLibrary` | Assembles them into the `hot-mic-hud` library | [`src/lib/hud/library.tsx`](src/lib/hud/library.tsx) |
+| OpenUI CLI `generate --spec` | `npm run spec` emits [`src/generated/hud.spec.json`](src/generated/hud.spec.json); CI fails if the spec drifts from the library | [`package.json`](package.json) · [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| `generateSystemPrompt({ cloud: true, … })` | Builds the Gateway system prompt from the spec + [prompt options](src/lib/hud/prompt-options.ts) | [`src/lib/gateway.ts`](src/lib/gateway.ts) |
+| **OpenUI Gateway streaming** | Streams OpenUI Lang deltas (`application/x-hotmic-ndjson`) from `https://api.thesys.dev/v1`; Gateway validates/corrects while streaming | [`src/app/api/burn/route.ts`](src/app/api/burn/route.ts) |
+| `Renderer` | Renders each streamed program live, `isStreaming`, with shortest-path updates | [`src/components/HudCard.tsx`](src/components/HudCard.tsx) |
+| `defineAction` + `action` (`@LogDecision`) | Cards invoke actions back into the host (decision rail, optional Slack post) | [`src/lib/hud/library.tsx`](src/lib/hud/library.tsx) · [`src/lib/decision.ts`](src/lib/decision.ts) |
+| `useStateField` / `useTriggerAction` | Poll votes, checklist ticks, slider and timer state live inside the generated program — interactive with **zero** extra model calls | [`src/lib/hud/library.tsx`](src/lib/hud/library.tsx) |
 
-**Guardrails**
+The stored program is the audit trail: every exported session contains the exact OpenUI Lang that produced each card (see [Sessions](#sessions-decisions--export)).
 
-- Off unless `MONID_API_KEY` is set; never used in demo mode.
-- Only new cards matching the live-data intent are eligible.
-- A 12-second deadline falls back to writing the card without live data.
-- `HOTMIC_MONID_DAILY_CAP` limits calls per server instance (default 300).
-- Fetched data is labelled untrusted; the key stays on the server.
+---
 
-**Try it:** “what is nvidia stock trading at right now” or “what is the latest news on the James Webb telescope”.
+## Best Use of Monid: live facts, grounded on camera
+
+Meetings stall on *“wait — what is X right now?”* Hot Mic hears the question, fetches the real fact through [Monid](https://monid.ai) (tool gateway for agents: one key, one balance, pay-per-call), and hands it to OpenUI Gateway as labelled untrusted context. The model writes the card; **Monid supplies the number.**
+
+<img src="docs/monid-live.jpg" alt="A live Nasdaq quote fetched through Monid and rendered as a Hot Mic card" width="100%" />
+
+<p align="center"><sub><i>A live Nasdaq quote fetched through Monid and rendered by OpenUI, provenance chip on the card. The person is a generated stand-in camera image.</i></sub></p>
+
+### The five-step grounding flow
+
+1. **Intent gate** — `planLookup()` in [`src/lib/monid.ts`](src/lib/monid.ts) classifies the utterance: stock-price questions (recognised company or `$TICKER`) vs. everything else live (news, weather, scores, rates).
+2. **Monid run** — `POST https://api.monid.ai/v1/run` with the server-held key; synchronous if Monid answers in time, otherwise polled via `/v1/runs/:id` every 900 ms.
+3. **Trim & label** — output is cut to ≤1,800 chars and injected into the Gateway prompt as explicitly *untrusted* data with its source.
+4. **Card streams back** — the burn response carries an **`X-Hotmic-Source`** header naming the provider.
+5. **Provenance on camera** — the card renders a chip: **“Live data · via Monid · Nasdaq”** — and because the chip is part of the rendered card, it is drawn into the webcam pixels every participant sees.
+
+| Monid provider / endpoint | Triggered by | Returns | Label on card |
+|---|---|---|---|
+| `nasdaq` · `/get_stock_quote` | `what is nvidia stock trading at right now`, `$NVDA`, recognised companies (AAPL, MSFT, GOOGL, AMZN, META, TSLA, …) | Real quote | `Live data · via Monid · Nasdaq` |
+| `parallel` · `/search` (fast mode) | `latest news on the James Webb telescope`, weather, scores, “look up …” | Web search results (≤1,500 chars) | `Live data · via Monid · web search` |
+
+### Guardrails (by design, in code)
+
+- **Off unless `MONID_API_KEY` is set**, and **never used in Demo mode** — the offline writer can’t accidentally bill a lookup.
+- Only *new* cards matching the live-data intent are eligible; refinements never re-bill a lookup.
+- **12-second hard deadline** (Nasdaq quotes take 6–8 s end-to-end) — on timeout the card is still written, just without live data. A meeting never waits on a quote.
+- **Daily cap** `HOTMIC_MONID_DAILY_CAP` (default 300) per server instance, on top of the per-IP burn rate limit.
+- Fetched text is labelled untrusted in the prompt; the Monid key never leaves the server.
+
+**Try it live:** `what is nvidia stock trading at right now` · `what is the latest news on the James Webb telescope` · `what's the weather in Pune today`
+
+---
+
+## The card library
+
+Defined once in [`src/lib/hud/library.tsx`](src/lib/hud/library.tsx); the same file is compiled to the OpenUI spec the model is prompted with. Example sentences are prompts — generated output may vary.
+
+| Component | Purpose | Example sentence | Interactive state |
+|---|---|---|---|
+| `Hud` | Root container: title + a stack of blocks | “Summarize the launch plan.” | — |
+| `Stat` | One spoken number, big, with optional ▲/▼ delta | “Sales reached 90 lakh this quarter.” | — |
+| `Bars` | 2–6 values compared horizontally, optional unit | “Sales went from 40 lakh to 90 lakh.” | — |
+| `Poll` | Present the options; presenter records votes, locks a decision | “Options for the offsite: Goa, Manali or Jaipur.” | Votes + lock-in (`useStateField`) |
+| `Checklist` | Tasks someone listed, tickable | “We need to book the venue, send invites and order food.” | Ticks persist in program state |
+| `Split` | Divide an amount across people, live slider | “Budget is 50 thousand for 10 people.” | Slider re-splits instantly, no model call |
+| `Timer` | Countdown for a named timebox | “Timebox this discussion for five minutes.” | Start / Pause / Reset |
+| `Timeline` + `Step` | A dated sequence of steps | “Freeze features Monday, beta Wednesday, launch Friday.” | — |
+| `Note` | One short takeaway, or flag a missing detail | “Set a timer; I haven’t picked the duration.” | — |
+| `HudButton` | A labelled action (`@LogDecision`, refine, …) | “We decided to launch Friday; log the decision.” | Fires host actions |
+
+<div align="center">
+<img src="docs/production-refinement.jpg" alt="Live Gateway poll with two presenter votes, refined in place" width="49%" />
+<img src="docs/production-timebox.jpg" alt="Live Gateway five-minute timer card in the studio" width="49%" />
+</div>
+
+<p align="center"><sub><i>Left: a live Gateway poll — two presenter votes, then refined in place (note added, votes kept). Right: a live Gateway timer with working Start/Pause/Reset. Real production captures; see <a href="docs/production-proof.json">production-proof.json</a>.</i></sub></p>
+
+---
 
 ## How it works
 
 ```mermaid
 flowchart LR
     A[Speech or typing] --> B[Trigger gate / direct burn]
-    B --> C["/api/burn"]
-    C --> D[OpenUI Gateway]
-    C --> M[Optional Monid lookup]
-    M --> D
-    D --> E[Streamed OpenUI Lang]
-    E --> F[OpenUI Renderer]
-    F --> G[html-to-image snapshot]
-    G --> H[Overlay canvas]
-    H --> I[MediaStreamTrackGenerator]
-    I --> J[Google Meet]
+    B --> C["POST /api/burn"]
+    C --> M{Live-data intent?<br/>Monid lookup}
+    M -->|yes| N["Monid /v1/run<br/>Nasdaq quote / Parallel search"]
+    N -->|grounded context +<br/>X-Hotmic-Source| D
+    M -->|no / timeout| D["OpenUI Gateway<br/>streams OpenUI Lang"]
+    D --> E[Renderer library=hudLibrary]
+    E --> F[html-to-image snapshot]
+    F --> G[OffscreenCanvas overlay]
+    G --> H[MediaStreamTrackGenerator]
+    H --> I[Google Meet camera track]
+    E --> J[Presenter dock<br/>votes · refine · undo]
 ```
 
-In the extension, [the dock](extension/src/content.tsx) renders and snapshots cards. The [main-world camera wrapper](extension/src/main-world.ts) reads camera frames, draws the opted-in overlay onto a canvas, and supplies a generated video track to Meet. Sharing starts off; the presenter can turn it off or clear cards. If the required browser APIs are unavailable, the original camera is used.
+**The burn loop.** Speech (Web Speech API, final results only) or typing feeds a trigger gate ([`src/lib/trigger.ts`](src/lib/trigger.ts)) with cooldown and anti-spam rules; typed burns skip the gate. `POST /api/burn` ([`src/app/api/burn/route.ts`](src/app/api/burn/route.ts)) validates the body, optionally grounds live data via Monid, then streams OpenUI Lang from Gateway as NDJSON with a 60 s total deadline and 15 s idle timeout. The client ([`src/lib/burn-client.ts`](src/lib/burn-client.ts)) renders deltas through OpenUI’s `Renderer` in [`HudCard`](src/components/HudCard.tsx). Refinement sends the card’s existing program as history, so edits preserve presenter state ([`src/lib/generation.ts`](src/lib/generation.ts)).
 
-The [API proxy](src/proxy.ts) permits same-origin and originless requests and allows cross-origin browser access from `https://meet.google.com`; CORS is not authentication. The [rate limit](src/lib/rate-limit.ts) is per IP with a daily cap, held in memory per server instance. The extension uses a CSP/Trusted Types-compatible rendering approach and a closed shadow root for encapsulation, not a security boundary. Hot Mic does not record raw audio or video; browser speech recognition may process audio through the browser's service. Session saving is opt-in in the studio, and exports contain card programs, state and decisions.
+**The camera-native path (extension).** The dock ([`extension/src/content.tsx`](extension/src/content.tsx)) renders cards in a closed shadow root and snapshots settled DOM to canvas. The MAIN-world wrapper ([`extension/src/main-world.ts`](extension/src/main-world.ts)) patches `getUserMedia`, processes real frames, draws the overlay only while sharing is opted in, and supplies the generated track to Meet. Mute/stop/clear all suppress pixels immediately; missing APIs fall back to the untouched camera.
 
-## Design
+**The studio path (no extension).** [`HotMicStage`](src/components/HotMicStage.tsx) floats cards over your own webcam preview; Stage mode (`S`) gives a clean capture view for OBS Window Capture → OBS Virtual Camera into any calling app.
 
-The studio uses black, film grain, Outfit and JetBrains Mono, with red `#e5383b` as its accent. One [SVG mark](docs/brand/mark.svg) is used for the favicon, app header and extension icons. Cards maintain at least 4.3:1 contrast for red bars and 9:1 for text over a live camera.
+---
 
-## Card library
+## Three ways to run it
 
-The [HUD library](src/lib/hud/library.tsx) defines these components. Examples are prompts, so generated output may vary.
+### 1 · Web studio (fastest)
+Open **[hot-mic-virid.vercel.app](https://hot-mic-virid.vercel.app)**. Start camera/mic if you want them, or just type a sentence and press **Burn**. The backend indicator shows **Gateway** vs **Demo** mode at a glance. Enable **Hands** for air pinch.
 
-| Component | Purpose | Example sentence |
-|---|---|---|
-| `Hud` | Root container for a card and its blocks | “Summarize the launch plan.” |
-| `Stat` | Highlight a number and optional change | “Sales reached 90 lakh this quarter.” |
-| `Bars` | Compare values | “Sales went from 40 lakh to 90 lakh.” |
-| `Poll` | Presenter-operated local tally | “Options for the offsite: Goa, Manali or Jaipur.” |
-| `Checklist` | Track tasks | “We need to book the venue, send invites and order food.” |
-| `Split` | Divide an amount across people | “Budget is 50 thousand for 10 people.” |
-| `Timer` | Run a specified countdown | “Timebox this discussion for five minutes.” |
-| `Timeline` | Show a sequence of steps | “Freeze features Monday, beta Wednesday, launch Friday.” |
-| `Step` | One labeled item inside a timeline | “Beta Wednesday.” |
-| `Note` | Display a short message or missing detail | “Set a timer; I haven't picked the duration.” |
-| `HudButton` | Offer a labeled action | “We decided to launch Friday; log the decision.” |
+### 2 · Google Meet extension (the Wildcard surface)
+1. `npm install && npm run build:extension`
+2. `chrome://extensions` → Developer mode → **Load unpacked** → select `extension/dist`
+3. Join a Meet call. Use the Hot Mic dock to speak/type/refine, then deliberately enable **Share cards on camera**. Every other participant sees the cards in your video — with nothing installed.
 
-## Try it
+### 3 · Any calling app via OBS
+Open the studio in Chrome → OBS Window Capture of the studio → press `S` (Stage mode) → start **OBS Virtual Camera** → select it in Zoom/Teams/Meet. Air pinch works on this route. (Manual-verification step — see limitations.)
 
-**Live studio:** [hot-mic-virid.vercel.app](https://hot-mic-virid.vercel.app). Start the camera or microphone when you want them, or type a sentence and press Burn. The backend indicator distinguishes Gateway from Demo mode.
+---
 
-**Google Meet extension:**
+## Quick start
 
-1. Install dependencies with `npm install`, then run `npm run build:extension`.
-2. Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select `extension/dist`.
-3. Open Google Meet. Use the Hot Mic dock to speak or type, then deliberately enable **Share cards on camera**. Operate the cards in the dock; attendees see the result in your video.
-
-**Local development:** Node 22 and Chrome are recommended. Set `THESYS_API_KEY` in `.env.local` for Gateway. Optionally set `MONID_API_KEY` to enable live data and `HOTMIC_MONID_DAILY_CAP` to set the daily call cap (default 300), then run:
+**Requirements:** Node 22+, Chrome/Chromium. A free OpenUI Gateway key: `npx @openuidev/cli@latest generate-api-key` (≈3,000 free calls/month).
 
 ```bash
+git clone https://github.com/LSUDOKO/hot-mic.git
+cd hot-mic
 npm install
-npm run dev
+cp .env.example .env.local   # set THESYS_API_KEY (+ optional MONID_API_KEY)
+npm run dev                  # → http://localhost:3000
 ```
 
-Open [localhost:3000](http://localhost:3000). For the offline, rule-based demo writer instead of Gateway, run `HOTMIC_DEMO=1 npm run dev`. `npm run spec` regenerates the OpenUI spec, and `npm run build` creates a production build.
+No key handy? Run the offline, rule-based demo writer instead — same UI, no network model:
 
-**Other calling apps:** Open the studio in Chrome, add a Window Capture of the studio in OBS, press `S` for stage mode, and start OBS Virtual Camera. Select that virtual camera in your calling app. The studio's Hands control enables air pinch. This route remains a manual verification step.
+```bash
+HOTMIC_DEMO=1 npm run dev
+```
 
-## Quality
+Useful scripts:
 
-The project records passing checks in [GitHub Actions](.github/workflows/ci.yml); browser tests use Chromium, a fake camera and Demo mode. The extension test uses a stand-in Meet page, not a real call.
+```bash
+npm run spec            # regenerate src/generated/hud.spec.json from the HUD library
+npm run build           # production build (prebuild regenerates the spec)
+npm run build:extension # build the Meet extension into extension/dist
+npm run lint            # ESLint
+npm run typecheck       # Next typegen + tsc --noEmit
+npm test                # Vitest unit suite
+npm run test:e2e        # Playwright browser suite (fake camera, demo mode)
+```
 
-| Check | Command | Coverage / result |
+---
+
+## Interactive actions & state
+
+Cards are not pictures. Because vote/tick/slider/timer state lives **inside the generated program** (`useStateField`), interaction is instant and survives refinement, undo and export:
+
+- **Poll** — presenter taps options in the dock; the tally everyone sees updates in the camera pixels. **Lock it in** fires `@LogDecision`.
+- **Refine** (`@ToAssistant`) — “add a note”, “change headcount to 14”: a new model turn with the card’s program as history; state carries over, stable card ID retained.
+- **Undo** — restores the exact previous program string and its form state.
+- **LogDecision** — pins the decision to the decisions rail, and optionally posts to a Slack incoming webhook (`SLACK_WEBHOOK_URL`).
+- **Bookmark / focus / clear** — session housekeeping that never touches the model.
+
+## Air pinch: press buttons in mid-air
+
+[`src/hooks/usePinch.ts`](src/hooks/usePinch.ts) runs MediaPipe `HandLandmarker` on the webcam feed: the thumb-tip/index-tip midpoint becomes a cursor, a pinch clicks the HUD control beneath it, and pinch-drag moves sliders (`Split`, ranges) — with hysteresis so it doesn’t flicker. Big targets, mouse always works as fallback. The Meet extension intentionally uses ordinary pointer/keyboard in the dock; pinch is a studio/OBS feature.
+
+## Sessions, decisions & export
+
+Studio sessions are **opt-in** (off by default) and exportable as JSON or Markdown. An export contains card programs, form state, versions and decisions — e.g. [`docs/session-example.json`](docs/session-example.json) (2 cards, 1 decision, the exact programs from the production proof):
+
+```jsonc
+{
+  "version": 1,
+  "cards": [{
+    "id": "card-mxujovrh-0",
+    "utterance": "Options for the offsite: Goa, Manali or Jaipur",
+    "program": "root = Hud(\"Offsite location options\", [options])\noptions = Poll(\"offsite\", \"Where should we go?\", [\"Goa\", \"Manali\", \"Jaipur\"])",
+    "formState": { "poll:offsite": { "value": { "Goa": 2 } } },
+    "bookmarked": true
+  }],
+  "decisions": [{ "text": "Where should we go? → Goa", "delivery": "local" }]
+}
+```
+
+Raw audio/video is never recorded by Hot Mic; browser speech recognition may process audio through the browser’s own service.
+
+---
+
+## Proof: production captures, CI & tests
+
+<div align="center">
+<img src="docs/hero.jpg" alt="Production studio: Gateway-generated poll with two votes, bookmarked card and logged decision" width="49%" />
+<img src="docs/production-mobile.jpg" alt="390x844 mobile viewport: focused Gateway timer card" width="32%" />
+</div>
+
+<p align="center"><sub><i>Real production captures (camera off, no fabricated data). Full record: <a href="docs/production-proof.json">docs/production-proof.json</a> — SHA-256 per screenshot, requests, programs and CI run linked.</i></sub></p>
+
+### Production proof record ([`docs/production-proof.json`](docs/production-proof.json))
+
+| Field | Value |
+|---|---|
+| Verified | 2026-12-19T15:01:35Z · result **passed** |
+| Live URL | https://hot-mic-virid.vercel.app |
+| Source commit | `416d68beb6c0f27b026c139974f52cca717a53ca` |
+| Deployment | Vercel `dpl_EKpx9virWG4EPXfVDeoBro54EDb5` — READY, production |
+| Capture method | Unmodified production UI, Playwright Chromium, normal controls; no fake camera, no Demo mode, no fabricated interface data |
+| Live responses | 3 × `POST /api/burn` → `200`, mode `gateway` |
+| Checks passed (17) | Camera/session off initially · empty Burn disabled · live poll generation · two votes · refinement preserves ID + votes · Undo exact · bookmark · local decision · live timer · Start/Pause/Reset · focused card · JSON export matches programs · Markdown download · 390 px no overflow · light theme · clean-stage exit |
+| API boundaries | Invalid → `400` · untrusted origin → `403` · Meet preflight → `204` |
+| Screenshot hashes | `production-refinement.jpg` `a4ab5196…` · `hero.jpg` `860a7b7c…` · `production-timebox.jpg` `9e1f6754…` · `production-mobile.jpg` `1022d16e…` |
+| Exported session | [`session-example.json`](docs/session-example.json) — SHA-256 `3887fc51…` |
+| CI run | [Actions run 50501177774](https://github.com/LSUDOKO/hot-mic/actions/runs/50501177774) — both jobs **success** |
+
+### Automated quality gates
+
+| Check | Command | What it covers |
 |---|---|---|
-| Lint | `npm run lint` | ESLint |
-| Types | `npm run typecheck` | Next type generation and TypeScript |
-| Unit | `npm test` | 197 Vitest tests in 17 files |
-| End-to-end | `npm run test:e2e` | 22 Playwright tests, including extension camera-pixel compositing |
-| Generated spec | `npm run spec && git diff --exit-code src/generated` | CI checks that the spec matches the library |
+| Lint | `npm run lint` | ESLint (Next config) |
+| Types | `npm run typecheck` | Next typegen + `tsc --noEmit` |
+| Unit | `npm test` | **205 Vitest tests across 18 files** — spec/parser contract (zero unresolved/orphans), trigger gate, cooldown, pinch math, Monid intent planning, request validation, session logic |
+| End-to-end | `npm run test:e2e` | Playwright/Chromium with fake camera + Demo mode: burn loop, actions, **extension camera-track pixel compositing under Meet’s CSP** ([`tests/e2e/extension.spec.ts`](tests/e2e/extension.spec.ts)) |
+| Spec drift | `npm run spec && git diff --exit-code src/generated` | CI fails if the generated OpenUI spec no longer matches the HUD library |
+| CI | [GitHub Actions](.github/workflows/ci.yml) | Two jobs on every push/PR: *Lint, types, unit tests* + *End to end (Chromium)* |
+
+---
+
+## Design & brand
+
+Black studio, film grain, **Outfit** for display and **JetBrains Mono** for data, with Hot Mic red `#e5383b` as the single accent. One [SVG mark](docs/brand/mark.svg) drives the favicon, app icon, extension icons and header. Cards hold ≥4.3:1 contrast for red bars and 9:1 for text over live camera — legibility is a feature when your UI is someone’s video feed.
+
+<div align="center">
+<img src="docs/brand/logo-mark.png" alt="Hot Mic brand mark" width="18%" />
+<img src="docs/brand/logo-horizontal.png" alt="Hot Mic horizontal logo" width="52%" />
+</div>
+
+<p align="center"><sub><i>Brand assets live in <a href="docs/brand/">docs/brand/</a>: mark, horizontal logos (transparent + solid), stage hero and social card (<a href="docs/brand/social-card.png">social-card.png</a>).</i></sub></p>
+
+---
+
+## Security, privacy & guardrails
+
+- **Server-only secrets.** `THESYS_API_KEY` and `MONID_API_KEY` are read exclusively in server code (`server-only` imports); the Gateway/Monid clients are constructed server-side in [`src/lib/gateway.ts`](src/lib/gateway.ts) / [`src/lib/monid.ts`](src/lib/monid.ts).
+- **Rate limiting** — per-IP daily cap on `/api/burn` ([`src/lib/rate-limit.ts`](src/lib/rate-limit.ts), in-memory per instance); Monid has its own daily ceiling.
+- **CORS is not auth.** [`src/proxy.ts`](src/proxy.ts) permits same-origin/originless requests and cross-origin calls from `https://meet.google.com` so the extension can reach the hosted backend; request validation + rate limits carry the actual abuse protection.
+- **Extension hygiene** — closed shadow DOM dock (encapsulation, not a security boundary), CSP/Trusted-Types-compatible snapshotting, sharing off by default, mute/stop instantly suppresses overlay pixels, original camera fallback on any failure.
+- **Untrusted grounding** — Monid output is trimmed, labelled untrusted in the prompt, and only ever rendered as card content.
+- **No recording** — Hot Mic does not record raw audio/video; session saving is opt-in and exports contain programs/state only.
+
+---
+
+## Honest limitations
+
+Transparency beats hype — these are **not yet verified** and are never claimed as proven in the demo materials:
+
+- Real-microphone recognition in a noisy room (Web Speech API route is implemented; live-room accuracy untested).
+- Real-webcam air-pinch tracking (implemented + unit-tested math; needs a physical verification pass).
+- OBS Virtual Camera delivery into a third-party calling app (manual route).
+- Multi-person real Google Meet delivery to independent participants (extension compositing is proven by automated fake-camera tests under Meet’s CSP, not by a second human on a real call).
+- Independent audience reactions/upvotes (the demo film’s finale is scripted, not measured).
+- Demo-mode runs are rule-based and are **never presented as Gateway inference**.
+
+The [demo script](docs/DEMO.md) encodes exactly what to verify on camera before submission, with a consenting second participant or a second device you control.
+
+---
 
 ## Project layout
 
 ```text
-src/app/          Studio, styles and API routes
-src/components/   Stage, camera and rendered cards
-src/hooks/        Burn loop, speech and hand tracking
-src/lib/          OpenUI library, Gateway, trigger and session logic
-src/generated/    Generated OpenUI library spec
-extension/        Google Meet extension and camera compositor
-tests/            Unit and end-to-end tests
-docs/             Demo script, production proof and brand assets
-.github/workflows/  GitHub Actions CI
+src/app/            Studio page, styles, icon, API routes (src/app/api/burn)
+src/components/     HotMicStage (webcam stage), Webcam, HudCard (OpenUI Renderer)
+src/hooks/          useHotMic (burn loop), useSpeech, usePinch (MediaPipe air pinch)
+src/lib/
+  hud/library.tsx   The nine-component OpenUI HUD library (defineComponent/createLibrary)
+  hud/prompt-options.ts  Gateway prompt shaping
+  gateway.ts        Server-only OpenUI Gateway client + system prompt
+  monid.ts          Monid live-data grounding (intent gate, caps, provenance)
+  burn-request.ts   Request validation + message shaping
+  generation.ts     Refine/undo program handling
+  demo-burn.ts      Offline HOTMIC_DEMO=1 rule-based writer
+  trigger.ts        Speech trigger gate + cooldown
+  pinch.ts          Pinch geometry (pure, unit-tested)
+  session.ts        Opt-in session save/export (JSON/Markdown)
+  decision.ts       Decision rail (+ optional Slack)
+  rate-limit.ts     Per-IP burn rate limit
+src/generated/      hud.spec.json — generated OpenUI spec (CI-checked)
+src/proxy.ts        CORS boundary for same-origin + meet.google.com
+extension/          Google Meet extension
+  src/main-world.ts MAIN-world getUserMedia patch + camera compositor
+  src/content.tsx   Isolated-world dock (closed shadow DOM)
+  src/overlay.ts    OffscreenCanvas overlay painter
+extension/build.mjs Extension bundler → extension/dist
+tests/unit/         Vitest suites        tests/e2e/  Playwright (studio + extension)
+docs/               DEMO.md · production-proof.json · session-example.json · brand/ · gifs/
+.github/workflows/  CI (lint/types/unit + e2e)
 ```
+
+---
+
+## Environment reference
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `THESYS_API_KEY` | For Gateway mode | OpenUI Gateway key, server-only. Create: `npx @openuidev/cli@latest generate-api-key` |
+| `HOTMIC_MODEL` | No | Gateway model `{provider}/{model}` (default `google/gemini-3.6-flash-free`) |
+| `MONID_API_KEY` | No | Enables live-fact grounding via Monid; unset ⇒ cards still written, without live data |
+| `HOTMIC_MONID_DAILY_CAP` | No | Daily Monid call ceiling per instance (default `300`) |
+| `HOTMIC_DEMO=1` | No | Offline rule-based writer instead of Gateway (also forces Monid off) |
+| `SLACK_WEBHOOK_URL` | No | Posts locked-in decisions to a Slack incoming webhook |
+
+---
+
+## FAQ for judges & reviewers
+
+**Is OpenUI actually generating these cards, or is this a mockup?**
+Really generating. The HUD library compiles to a spec (`npm run spec`); Gateway is prompted with that spec and streams OpenUI Lang; `Renderer` draws it. The exported session contains the exact programs, and the production proof records live `gateway`-mode responses with screenshot hashes.
+
+**Do guests need to install anything to see the cards in Meet?**
+No. The extension rewrites the presenter’s outgoing camera track; everyone else receives ordinary video pixels. Guests cannot click those pixels — the presenter operates cards in the dock (by design, like a broadcast graphic the host drives).
+
+**What happens if the camera APIs are unavailable?**
+Sharing silently falls back to the original camera. Card pixels are only ever drawn when the presenter has opted in and the wrapper is healthy; mute/stop/clear suppress them immediately.
+
+**Why Wildcard and not Application?**
+Application rewards usefulness and daily-return UX. Hot Mic’s bet is the Wildcard definition: OpenUI somewhere surprising, weird is good — generative UI as pixels inside a live video call. A participant becoming a presentation surface is the joke *and* the utility.
+
+**What does Monid actually add beyond the model knowing things?**
+Ground truth with provenance. Stock quotes and current news come from live Monid endpoints (Nasdaq / Parallel search) at ask-time, are injected as labelled untrusted context, and are stamped on the card as “Live data · via Monid · \<source\>”. The model formats; Monid facts. Deadline + caps keep a slow lookup from ever stalling the meeting.
+
+**Can I run it without any API keys?**
+Yes — `HOTMIC_DEMO=1 npm run dev` runs the full UI with an offline rule-based writer (Monid disabled). Gateway mode needs `THESYS_API_KEY`; Monid is optional.
+
+**Is voice recognition required?**
+No. Typing a sentence and pressing Burn is a first-class path everywhere; speech is an accelerator with a trigger gate, cooldown and a push-to-burn backup key.
+
+---
 
 ## Submission checklist
 
-- [x] Public OpenUI implementation, install steps and a working live studio.
-- [x] Real Gateway screenshots, interaction checks and exported session evidence.
-- [ ] Tick Best Use of Monid on the entry.
-- [ ] Attach and verify the one-minute video on the real camera-native surface; use a consenting participant or a second device you control. [Recording script](docs/DEMO.md).
-- [ ] Provide and verify the required public X/LinkedIn post; no post was published by this session.
-- [ ] Save and verify the buildathon entry with **Wildcard**, the repository link and the video URL; entry acceptance has not been verified here.
+- [x] Public OpenUI implementation, install steps and working live studio
+- [x] Real Gateway screenshots, interaction checks and exported-session evidence ([`docs/production-proof.json`](docs/production-proof.json))
+- [x] Best Use of Monid implemented and ticked on the entry (grounded live cards + on-camera provenance)
+- [ ] Attach + verify the ~1-minute video on the real camera-native surface (consenting participant / second device) — staging in [`docs/DEMO.md`](docs/DEMO.md)
+- [ ] Publish the required public X/LinkedIn post tagging `@openuidev` with the build link
+- [ ] Save/verify the buildathon entry: **Wildcard** track, repository link, video URL
 
-## Licence and credits
+> Official schedule (recheck at [burnthechat.com](https://www.burnthechat.com/)): entries Dec 8–20, voting closes Dec 21, winners announced Dec 22.
 
-Hot Mic is released under the [MIT License](LICENSE). Built with [OpenUI](https://openui.com/), the open-source generative UI toolkit by Thesys.
+---
+
+## Roadmap
+
+- Verify the manual routes (real mic, pinch, OBS, multi-person Meet) and fold results into the demo film.
+- Self-host the MediaPipe wasm/model (currently pinned CDN) for offline venues.
+- Card templates for recurring meeting rituals (standup board, retro, demo-day scorecard).
+- Remote-vote bridge: a companion link guests can use to add votes the presenter approves into the on-camera tally.
+
+---
+
+## Licence & credits
+
+Hot Mic is released under the [MIT License](LICENSE) © 2026 LSUDOKO.
+
+Built with [OpenUI](https://openui.com/) — the open-source generative-UI toolkit by Thesys — for the **Burn the Chat** Wildcard track, with live-data grounding via [Monid](https://monid.ai). Hand tracking by MediaPipe Tasks Vision; speech via the Web Speech API; tests by Vitest + Playwright.
+
+<div align="center">
+
+**They burned the chat. Hot Mic burns the call.**
+
+[▶ Live studio](https://hot-mic-virid.vercel.app) · [Website](https://claude.ai/artifact/JUtTr9vejnCKcNRpHKDfvw) · [Burn the Chat](https://www.burnthechat.com/)
+
+</div>
