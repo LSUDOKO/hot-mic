@@ -2,20 +2,32 @@
   "manifest_version": 3,
   "name": "Hot Mic for Google Meet",
   "short_name": "Hot Mic",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Say it on a call. It burns into UI: live OpenUI cards inside your Google Meet camera.",
-  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "content_scripts": [
     {
-      "matches": ["https://meet.google.com/*"],
-      "js": ["main-world.js"],
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "main-world.js"
+      ],
       "world": "MAIN",
       "run_at": "document_start",
       "all_frames": false
     },
     {
-      "matches": ["https://meet.google.com/*"],
-      "js": ["content.js"],
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }

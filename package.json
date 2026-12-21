@@ -1,6 +1,6 @@
 {
   "name": "hot-mic",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -44,7 +44,7 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "description": "Say it on a call. It burns into UI: OpenUI generative cards floating in your webcam feed.",
+  "description": "Hot Mic \u2014 Say it on a call. It burns into UI: spoken meeting moments become live OpenUI cards inside your webcam feed (Google Meet extension + studio), grounded with real-time Monid data. Burn the Chat Wildcard entry.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -52,10 +52,24 @@
   },
   "keywords": [
     "openui",
+    "openui-lang",
     "generative-ui",
+    "burn-the-chat",
+    "buildathon",
+    "wildcard",
+    "hackathon",
+    "google-meet",
     "webcam",
-    "speech",
+    "camera-compositor",
+    "speech-recognition",
     "mediapipe",
-    "nextjs"
-  ]
+    "monid",
+    "live-data",
+    "nextjs",
+    "typescript"
+  ],
+  "homepage": "https://hot-mic-virid.vercel.app",
+  "bugs": {
+    "url": "https://github.com/LSUDOKO/hot-mic/issues"
+  }
 }
