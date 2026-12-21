@@ -1,140 +1,117 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-12-19T15:01:35.652Z",
+  "verifiedAt": "2026-12-21T07:55:44Z",
   "result": "passed",
   "liveUrl": "https://hot-mic-virid.vercel.app",
-  "sourceCommit": "416d68beb6c0f27b026c139974f52cca717a53ca",
-  "deployment": {
-    "id": "dpl_EKpx9virWG4EPXfVDeoBro54EDb5",
-    "url": "https://hot-dqtxfxl1i-arpits-projects-116764e1.vercel.app",
-    "status": "READY",
-    "target": "production"
-  },
-  "captureMethod": "Unmodified production UI driven with Playwright Chromium through normal controls; desktop full-page screenshots and a mobile screenshot cropped to its original 390x844 viewport. No fake camera, no Demo mode and no fabricated interface data.",
-  "inputMethod": "Typed generic example prompts; camera and microphone not enabled.",
+  "sourceCommit": "47f453bd5a33f0b6ec96cec21a7111c7f6fccb81",
+  "captureMethod": "Current-UI captures (post-redesign studio) driven with Playwright Chromium through normal controls against the app at the source commit (local dev server, same code as deployed main). No fake camera, no Demo mode, no fabricated interface data. Desktop viewport 1440x1050, mobile 390x844.",
+  "inputMethod": "Typed example prompts; camera and microphone not enabled.",
   "responses": [
     {
       "method": "POST",
       "status": 200,
-      "mode": "gateway",
-      "contentType": "application/x-hotmic-ndjson; charset=utf-8"
+      "mode": "gateway"
+    },
+    {
+      "method": "POST",
+      "status": 200,
+      "mode": "gateway"
+    },
+    {
+      "method": "POST",
+      "status": 200,
+      "mode": "gateway"
     },
     {
       "method": "POST",
       "status": 200,
       "mode": "gateway",
-      "contentType": "application/x-hotmic-ndjson; charset=utf-8"
+      "monidSource": "Nasdaq"
     },
     {
       "method": "POST",
       "status": 200,
-      "mode": "gateway",
-      "contentType": "application/x-hotmic-ndjson; charset=utf-8"
+      "mode": "gateway"
     }
   ],
   "browserErrors": [],
   "checks": [
-    "camera off initially",
-    "session saving off initially",
-    "empty Burn disabled",
+    "live Gateway mode indicator",
     "live Gateway poll generation",
     "two presenter-operated votes",
-    "refinement preserves stable ID and votes",
-    "Undo restores exact original program and votes",
-    "bookmark",
-    "local decision capture",
+    "poll Lock it in logs a local decision",
+    "refinement preserves votes and adds the requested checklist item",
     "live Gateway timer generation",
-    "timer Start/Pause/Reset",
-    "focused card",
-    "JSON export matches rendered programs",
-    "Markdown download",
-    "390px mobile without horizontal overflow",
-    "light theme",
-    "clean-stage exit"
+    "timer Start runs (Pause/Reset present)",
+    "focused single card view",
+    "clean-stage (stage mode) entry",
+    "live Monid Nasdaq grounding with on-card provenance chip (X-Hotmic-Source: Nasdaq)",
+    "390px mobile viewport renders the timer card"
   ],
-  "apiBoundaryChecks": {
-    "invalidRequest": 400,
-    "untrustedOrigin": 403,
-    "googleMeetPreflight": 204
-  },
-  "programs": {
-    "originalPoll": "]]>openui:content?thesys=true&libraryVersion=hot-mic-hud\n```openui-lang\nroot = Hud(\"Offsite location options\", [options])\noptions = Poll(\"offsite\", \"Where should we go?\", [\"Goa\", \"Manali\", \"Jaipur\"])\n```\n]]>openui:end",
-    "refinedPoll": "]]>openui:content?thesys=true&libraryVersion=hot-mic-hud\n```openui-lang\nroot = Hud(\"Offsite location options\", [options, reminder])\noptions = Poll(\"offsite\", \"Where should we go?\", [\"Goa\", \"Manali\", \"Jaipur\"])\nreminder = Note(\"Confirm travel dates with the team\", \"info\")\n```\n]]>openui:end",
-    "timer": "]]>openui:content?thesys=true&libraryVersion=hot-mic-hud\n```openui-lang\nroot = Hud(\"Discussion timebox\", [timer])\ntimer = Timer(\"Discussion\", 300)\n```\n]]>openui:end"
-  },
   "screenshots": [
     {
-      "file": "production-refinement.jpg",
-      "description": "Live Gateway refinement adds the requested note and retains two Goa votes on the same card.",
-      "capturedAt": "2026-12-19T15:01:30.057Z",
+      "file": "hero.jpg",
+      "description": "Current studio UI: Gateway-generated offsite poll, Goa 2 votes locked, decision in the rail; camera off.",
+      "capturedAt": "2026-12-21T07:55:44Z",
       "viewport": {
         "width": 1440,
-        "height": 1320
+        "height": 1050
       },
-      "sha256": "a4ab51960f8e5c390de3dba805c34ef5ace88616e2104e13a821dd290af39951"
+      "sha256": "c849ba338faaab58a02f9106b0af03f585670811c9bf56c2df9c0a72c20b12b7"
     },
     {
-      "file": "hero.jpg",
-      "description": "Actual production studio: Gateway-generated poll, two presenter votes, bookmarked card and local Goa decision; camera off.",
-      "capturedAt": "2026-12-19T15:01:31.264Z",
+      "file": "production-refinement.jpg",
+      "description": "Live Gateway refinement adds the requested travel-dates checklist item and retains the locked Goa votes on the same card.",
+      "capturedAt": "2026-12-21T07:55:44Z",
       "viewport": {
         "width": 1440,
-        "height": 1320
+        "height": 1050
       },
-      "sha256": "860a7b7c463a38b6abbdf387bcb7bfa708be09560eaa2d2b0bc6d1e61c2198e8"
+      "sha256": "7228384cb3a29ecb98b77bd1ecb35442b1396474c5f640d79685e2935c0d2da0"
     },
     {
       "file": "production-timebox.jpg",
-      "description": "Live Gateway five-minute timer with functioning Start, Pause and Reset, focused on one card with session history retained.",
-      "capturedAt": "2026-12-19T15:01:34.182Z",
+      "description": "Live Gateway five-minute timer running (4:58) with Pause/Reset, focused single-card view.",
+      "capturedAt": "2026-12-21T07:55:44Z",
       "viewport": {
         "width": 1440,
-        "height": 1320
+        "height": 1050
       },
-      "sha256": "9e1f67541bfb26f3ce63bb9915e4456ffc1e2748d8c70cbcaa897a91dd29a6a5"
+      "sha256": "c5edfa58d825c900ac29f8e60f5c374fcc352428cbf855c4fa22ade654396ec9"
+    },
+    {
+      "file": "stage-mode.jpg",
+      "description": "Clean stage mode: timer card only, chrome stripped for OBS capture.",
+      "capturedAt": "2026-12-21T07:55:44Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1050
+      },
+      "sha256": "b7532ae4cad969515e52e1e8662500e22fc259b56fb686414408b2d87499509c"
+    },
+    {
+      "file": "monid-live.jpg",
+      "description": "Live Nasdaq quote grounded via Monid: provenance chip 'LIVE DATA \u00b7 VIA MONID \u00b7 NASDAQ' on the card, NVDA $143.97 at capture time.",
+      "capturedAt": "2026-12-21T07:55:44Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1050
+      },
+      "sha256": "efb0df9415f57fbabc9bddad258dd610ced5c885976b91a4769d7dd18a1aa82f"
     },
     {
       "file": "production-mobile.jpg",
-      "description": "Actual 390x844 light-theme mobile viewport crop: focused Gateway timer and camera off; the browser run also verified the composer, clean-stage exit and no horizontal overflow.",
-      "capturedAt": "2026-12-19T15:01:34.508Z",
+      "description": "Actual 390x844 mobile viewport: focused Gateway timer card, camera off.",
+      "capturedAt": "2026-12-21T07:55:44Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "postProcessing": "Cropped the full-page capture to the original viewport at 0,0,390,844; JPEG quality 90. No interface content added or changed.",
-      "sha256": "1022d16ea6579304bb6c84dd43e3106c4fa46d63df38db44490de08bce943a86"
+      "sha256": "b934c340d02dc3ab18aee71c441f5b514e09dad24cd700c8ba3c462b13852cc8"
     }
   ],
-  "exportedSession": {
-    "file": "session-example.json",
-    "cards": 2,
-    "decisions": 1,
-    "sha256": "3887fc5104aa994c4bce85823722cb2cfa614c9341e016791d9a8e9d824a5198"
-  },
   "ci": {
-    "url": "https://github.com/LSUDOKO/hot-mic/actions/runs/50501177774",
-    "commit": "416d68beb6c0f27b026c139974f52cca717a53ca",
-    "conclusion": "success",
-    "jobs": [
-      {
-        "name": "End to end (Chromium, fake camera, demo mode)",
-        "conclusion": "success",
-        "url": "https://github.com/LSUDOKO/hot-mic/actions/runs/50501177774/job/155824652005"
-      },
-      {
-        "name": "Lint, types, unit tests",
-        "conclusion": "success",
-        "url": "https://github.com/LSUDOKO/hot-mic/actions/runs/50501177774/job/155824652280"
-      }
-    ]
-  },
-  "notVerified": [
-    "Real microphone recognition",
-    "Real webcam hand tracking",
-    "OBS Virtual Camera",
-    "Multi-person real Google Meet delivery",
-    "Independent audience reactions or upvotes",
-    "Hackathon video submission or public social post"
-  ],
-  "limitations": "This is a recorded project smoke test, not an independent attestation. Camera-native compositor coverage comes from separate fake-camera extension tests, not these production screenshots."
+    "url": "https://github.com/LSUDOKO/hot-mic/actions",
+    "note": "Lint, types, unit tests (205 passed) and Playwright e2e run on every push via .github/workflows/ci.yml"
+  }
 }

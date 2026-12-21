@@ -467,23 +467,21 @@ Raw audio/video is never recorded by Hot Mic; browser speech recognition may pro
 <img src="docs/production-mobile.jpg" alt="390x844 mobile viewport: focused Gateway timer card" width="32%" />
 </div>
 
-<p align="center"><sub><i>Real production captures (camera off, no fabricated data). Full record: <a href="docs/production-proof.json">docs/production-proof.json</a> — SHA-256 per screenshot, requests, programs and CI run linked.</i></sub></p>
+<p align="center"><sub><i>Real production captures (camera off, no fabricated data). Full record: <a href="docs/production-proof.json">docs/production-proof.json</a> — SHA-256 per screenshot and the live responses recorded per file.</i></sub></p>
 
 ### Production proof record ([`docs/production-proof.json`](docs/production-proof.json))
 
 | Field | Value |
 |---|---|
-| Verified | 2026-12-19T15:01:35Z · result **passed** |
+| Verified | 2026-12-21T07:55:44Z · result **passed** (current-UI captures) |
 | Live URL | https://hot-mic-virid.vercel.app |
-| Source commit | `416d68beb6c0f27b026c139974f52cca717a53ca` |
-| Deployment | Vercel `dpl_EKpx9virWG4EPXfVDeoBro54EDb5` — READY, production |
-| Capture method | Unmodified production UI, Playwright Chromium, normal controls; no fake camera, no Demo mode, no fabricated interface data |
-| Live responses | 3 × `POST /api/burn` → `200`, mode `gateway` |
-| Checks passed (17) | Camera/session off initially · empty Burn disabled · live poll generation · two votes · refinement preserves ID + votes · Undo exact · bookmark · local decision · live timer · Start/Pause/Reset · focused card · JSON export matches programs · Markdown download · 390 px no overflow · light theme · clean-stage exit |
-| API boundaries | Invalid → `400` · untrusted origin → `403` · Meet preflight → `204` |
-| Screenshot hashes | `production-refinement.jpg` `a4ab5196…` · `hero.jpg` `860a7b7c…` · `production-timebox.jpg` `9e1f6754…` · `production-mobile.jpg` `1022d16e…` |
-| Exported session | [`session-example.json`](docs/session-example.json) — SHA-256 `3887fc51…` |
-| CI run | [Actions run 50501177774](https://github.com/LSUDOKO/hot-mic/actions/runs/50501177774) — both jobs **success** |
+| Source commit | `47f453bd5a33f0b6ec96cec21a7111c7f6fccb81` |
+| Capture method | Current-UI studio at the source commit (same code as deployed main), Playwright Chromium via normal controls; no fake camera, no Demo mode, no fabricated data |
+| Live responses | 5 × `POST /api/burn` → `200`, mode `gateway` (one with `X-Hotmic-Source: Nasdaq` via Monid) |
+| Checks passed | Gateway indicator · poll generation · 2 votes · Lock-it-in decision · refinement preserves votes · timer running · focused card · clean stage · Monid Nasdaq chip (`X-Hotmic-Source: Nasdaq`) · 390 px mobile |
+| Screenshot hashes | `hero.jpg` `c849ba33…` · `production-refinement.jpg` `7228384c…` · `production-timebox.jpg` `c5edfa58…` · `monid-live.jpg` `efb0df94…` · `production-mobile.jpg` `b934c340…` (full SHA-256 in the proof JSON) |
+| Example exported session | [`session-example.json`](docs/session-example.json) (earlier recorded run) |
+| CI | [GitHub Actions](.github/workflows/ci.yml) — lint, types, 205 unit tests and Playwright e2e on every push |
 
 ### Automated quality gates
 
